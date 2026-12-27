@@ -43,6 +43,7 @@ button.wgold:not(:disabled):hover{background:#ffc453}
 #wPlay:before,.wsceneChoice:before{content:"";display:inline-block;border-left:.68em solid currentColor;border-top:.43em solid transparent;border-bottom:.43em solid transparent}
 .wsceneChoice:before{margin-right:.44em;color:var(--green)}
 #wPlayDialog{width:min(800px,97%);max-height:95dvh;padding:0;overscroll-behavior:contain}
+#wPlayDialog[data-counter]::backdrop{background:#e5f3eb}
 #wPlayDialog>.wbar{position:sticky;top:0;z-index:5;background:var(--sheet);border-bottom:1px solid var(--border);padding:10px 14px}
 #wPlayTitle{font-size:clamp(17px,3.4vw,23px)}
 #wPlayRoot{padding:clamp(8px,2vw,18px)}
@@ -232,6 +233,17 @@ const style = `<style>
 .mwLab .mwNote{padding:12px 0;font-size:clamp(16px,2.5vw,21px);font-weight:650;text-wrap:balance}
 .mwLab .mwActions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
 .mwLab .mwChoices{margin-bottom:10px}
+.mwLab .mwChoices select{font:inherit;font-size:16px;font-weight:650;color:var(--deep);padding:7px 6px;cursor:pointer}
+.mwLab .mwMachine{width:min(100%,88vh,690px);margin:auto;display:grid;grid-template-columns:48% 46%;gap:3%;background:linear-gradient(145deg,#ebf3ef,#b8cfcc);border:3px solid #7e9fa0;box-shadow:inset 0 3px #ffffffc0,0 3px #68898a;padding:6px 0 4px}
+.mwLab .mwMachine .mwWheel{padding:0;border:none;background:none;border-radius:50%;touch-action:manipulation}
+.mwLab .mwMachine .mwWheel:focus-visible{outline-offset:-4px}
+.mwLab .mwWheel svg{overflow:visible;width:100%}
+.mwLab .mwMachine .mwCase{width:100%;position:relative}
+.mwLab .mwSignal{fill:#345964;stroke:#15394a;stroke-width:3}
+.mwLab .mwMachine.mwHit .mwSignal{fill:#67ffd0}
+.mwLab .mwMachine.mwHit .mwCable{stroke:#38e9b1}
+.mwLab .mwLamp{display:inline-block;vertical-align:middle;width:.74em;height:.74em;border-radius:100%;margin:0 6px 3px 0;background:#86a3ae}
+.mwLab .mwHit .mwLamp{background:#67ffd0;box-shadow:0 0 8px #67ffd0}
 .mwLab .mwChoices button[aria-pressed=true]{background:#daeee8;border-color:#076a60;color:#075f54;box-shadow:inset 0 0 0 1px #076a60}
 .mwLab .mwCase{width:min(48%,320px);background:linear-gradient(#2a5260,#15394a);border:3px solid #113444;border-radius:18px;box-shadow:0 5px 0 #0e3141,0 10px 12px #143b471c;padding:8px 12px 14px;color:#fff;font-weight:650}
 .mwLab output{display:flex;gap:4px;margin-top:7px}
@@ -346,10 +358,18 @@ scenes[10]=function(root,track){
   return cleanup;
 };
 scenes[16]=function(root,track){
+  const levels=[[1,10],[98,100],[198,200],[298,300],[998,1000],[1098,1100],[1198,1200],[1297,1300],[1997,2000]];
+  const number=n=>String(n).replace(/^(\d)(\d{3})$/,'$1 $2');
   const {$,key,click,listen,cancel,animate,blocked,cleanup,reduced}=lab(root,`
-  <div class="mwActions mwChoices">${button('task','Задача від 1 997')}${button('practice','Проба від 97')}</div>
-  <div class="mwStage">
-  <svg viewBox="0 0 400 407" role="img" aria-label="Колесо з жовтою міткою. Зверху нерухомий вказівник.">
+  <div class="mwActions mwChoices">
+    <select class="wbtn" data-action="level" aria-label="Початкове число">
+     ${levels.map(([n,goal])=>`<option value="${goal}">Від ${number(n)}</option>`).join('')}
+    </select>
+    ${button('next','Далі')}${button('task','Як у задачі')}
+  </div>
+  <div class="mwStage mwMachine">
+  <button type="button" class="mwWheel" data-action="wheel" aria-label="Повернути колесо">
+  <svg viewBox="0 -14 400 421" aria-hidden="true">
 <defs>
  <linearGradient id="mwsteel" x2=".46" y2="1"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#9bb2b3"/><stop offset="1" stop-color="#486678"/></linearGradient>
  <radialGradient id="mwhub" cx=".35" cy=".27" r=".75"><stop stop-color="#fffef4"/><stop offset=".6" stop-color="#d5e1e1"/><stop offset="1" stop-color="#839b9d"/></radialGradient>
@@ -375,17 +395,23 @@ scenes[16]=function(root,track){
 </g>
 <circle cx="200" cy="214" r="22" fill="url(#mwhub)" stroke="#264959" stroke-width="3"/>
 <path d="M186 215h28" stroke="#596d76" stroke-width="6" stroke-linecap="round" transform="rotate(-36 200 214)"/>
-<path d="M177 16 H223 V34 L200 57 L177 34Z" fill="#f5b533" stroke="#604416" stroke-width="3" stroke-linejoin="round"/>
-<path d="M200 20V45" stroke="#805212" stroke-width="4" stroke-linecap="round"/>
+<g pointer-events="none">
+<path d="M222 20 H560 Q607 20 607 67 V174" fill="none" stroke="#15394a" stroke-width="15"/>
+<path class="mwCable" d="M222 20 H560 Q607 20 607 67 V174" fill="none" stroke="#56818e" stroke-width="6"/>
+<path d="M174 1 H226 V32 L200 56 L174 32Z" fill="#f5b533" stroke="#604416" stroke-width="3" stroke-linejoin="round"/>
+<circle class="mwSignal" cx="200" cy="20" r="11"/>
+</g>
 </svg>
-  <div class="mwCase">Обертів<output aria-live="polite">${repeat(4,()=>'<div class="mwSlot" aria-hidden="true"></div>')}</output></div>
+  </button>
+  <div class="mwCase"><i class="mwLamp"></i>Обертів<output aria-live="polite">${repeat(4,()=>'<div class="mwSlot" aria-hidden="true"></div>')}</output></div>
   </div>
   <p class="mwNote" role="status"></p>
   <div class="mwActions">${button('spin','Один оберт','wmain')}${button('pause','Пауза','wgold')}${button('reset','Спочатку')}</div>
   `);
   const slots=[...root.querySelectorAll('.mwSlot')],rotor=$('#mwrotor'),meter=$('output'),note=$('.mwNote');
-  let start=1997,value,phase,resume,angle;
+  let level,value,phase,resume,angle;
   function digits(rolling){
+    $('.mwMachine').classList.toggle('mwHit',rolling);
     const chars=String(value).padStart(4,' ');
     meter.dataset.value=value;
     meter.setAttribute('aria-label','Обертів '+value);
@@ -409,26 +435,31 @@ scenes[16]=function(root,track){
   function controls(){
     const inMotion=phase==='moving'||phase==='paused';
     key('spin').disabled=inMotion||value>=9999;
+    key('wheel').setAttribute('aria-disabled',String(key('spin').disabled));
     key('spin').textContent=phase==='quarter'||reduced.matches?'Чверть оберту':phase==='predict'?'Перевірити обертом':'Один оберт';
     key('pause').hidden=!inMotion;
     key('pause').textContent=phase==='paused'?'Продовжити':'Пауза';
-    key('task').setAttribute('aria-pressed',String(start===1997));
-    key('practice').setAttribute('aria-pressed',String(start===97));
+    key('task').setAttribute('aria-pressed',String(level===levels.length-1));
+    key('next').hidden=level===levels.length-1;
+    key('next').classList.toggle('wgold',value>=levels[level][1]);
+    key('level').value=levels[level][1];
   }
-  function reset(n){
-    cancel();start=n;value=n;phase='ready';resume=null;
+  function reset(index){
+    cancel();level=index;value=levels[index][0];phase='ready';resume=null;
     pose(0);digits(false);controls();
-    note.textContent=start===1997?'Зроби два оберти до 1 999. Стеж за жовтою міткою.':'Спробуй від 97. У самій задачі на лічильнику 1 999.';
+    note.textContent=level===0?'Натисни на колесо. Мітка повернеться до датчика вгорі — лічильник додасть 1.':
+      value===1997?'Починаємо з 1 997. Докрути до 1 999, як у задачі.':
+      'Виставили '+number(value)+'. Зроби один оберт.';
   }
   function finish(){
     pose(360);value++;digits(true);
-    phase=value===start+2?'predict':'ready';
+    phase=levels.some(([,goal])=>value===goal-1)?'predict':'ready';
     if(value===2000)track('reveal');
     note.textContent=value===9999?'Щоб почати знову, натисни «Спочатку».':
       phase==='predict'?'Що покаже лічильник після ще одного оберту?':
       value===2000?'Три дев’ятки стали нулями. Тепер можна крутити далі.':
-      value===100?'Дві дев’ятки стали нулями. Для задачі обери «Задача від 1 997».':
-      'Повний оберт. На один більше.';
+      value===levels[level][1]?'Можеш крутити ще. «Далі» виставить нове число — '+number(levels[level+1][0])+'.':
+      'Мітка повернулася до датчика. Один оберт — плюс один.';
     controls();
   }
   function spin(){
@@ -454,13 +485,15 @@ scenes[16]=function(root,track){
     controls();
   }
   click('spin',spin);
+  click('wheel',spin);
   click('pause',pause);
-  click('task',()=>{reset(1997);track('task')});
-  click('practice',()=>{reset(97);track('practice')});
-  click('reset',()=>{reset(start);track('reset')});
+  click('task',()=>{reset(levels.length-1);track('task',levels[level][1])});
+  click('next',()=>{if(level<levels.length-1){reset(level+1);track('next',levels[level][1])}});
+  listen(key('level'),'change',()=>{reset(key('level').selectedIndex);track('level',levels[level][1])});
+  click('reset',()=>{reset(level);track('reset')});
   listen(document,'visibilitychange',()=>{if(document.hidden&&phase==='moving')pause()});
   listen(reduced,'change',controls);
-  reset(1997);
+  reset(0);
   return cleanup;
 };
 })();
@@ -757,13 +790,16 @@ document.addEventListener('visibilitychange',pause);
 const steps={forward:'на 5 хв уперед',back:'на 5 хв назад',reset:'спочатку',
   spin:'оберт',quarter:'чверть оберту',pause:'зупинка',resume:'продовження',
   reveal:'показано 2 000',practice:'від 97',task:'від 1 997',pack:'по гайці в коробки',
+  level:'вибір рівня',next:'наступний рівень',
   unroll:'відмотування',cut:'відрізання',tile:'одна плитка',cell:'вибір клітинки',row:'ряд плиток'};
 const work=e=>['answer','hint','explain','digit','sceneAction'].includes(e.type);
-function log(c,type,value){
+function log(c,type,value,target){
   if(!c||!card(c.id))return;
   const t=now(), on=!document.hidden&&(!document.hasFocus||document.hasFocus());
   const dt=on&&anchor&&anchor.id===c.id&&date(t)===date(anchor.at)?t-anchor.at:0;
   const r={id:c.id,type,at:t,ms:work({type})&&dt>0&&dt<=60000?dt:0};
+  if(type==='sceneOpen'&&value===true)r.auto=true;
+  if(c.id===16&&Number.isInteger(target))r.target=target;
   if(type==='sceneAction')r.action=Object.hasOwn(steps,value)?value:'step';
   if(type==='answer'){r.value=Number(value);r.ok=r.value===c.answer;}
   lesson.rows.push(r);
@@ -774,9 +810,10 @@ function start(c){pause();if(failed)warn();log(c,'show');}
 function touch(c){log(c,'digit');}
 function info(id,s=lesson){
   const rows=s.rows.filter(r=>r.id===id),a=rows.filter(r=>r.type==='answer');
-  const first=rows.find(r=>['answer','hint','explain','sceneAction'].includes(r.type));
+  const manipulation=r=>r.type==='sceneAction'&&!(id===16&&['level','next','task','practice','reset'].includes(r.action));
+  const first=rows.find(r=>['answer','hint','explain'].includes(r.type)||manipulation(r));
   const finish=rows.findIndex(r=>r.ok||r.type==='explain');
-  const actions=(finish<0?rows:rows.slice(0,finish)).filter(r=>r.type==='sceneAction');
+  const actions=(finish<0?rows:rows.slice(0,finish)).filter(manipulation);
   return {id,rows,a,ok:a.some(r=>r.ok),first:!!first?.ok,signal:rows.some(r=>!['show','pause','sceneOpen','sceneClose'].includes(r.type)),
     animated:actions.length>0,revealed:actions.some(r=>r.action==='reveal'),
     threeWrong:rows.some(r=>r.type==='threeWrong'),
@@ -857,7 +894,11 @@ function lines(s){
   const names={show:'відкрито',hint:'підказка',explain:'розбір',skip:'пропуск',pause:'пауза',easy:'простішу',
     sceneOpen:'відкрито анімацію',sceneClose:'назад до задачі',
     threeWrong:'три послідовні помилки в одній задачі, запропоновано окремий крок'};
-  const action=e=>e.type==='sceneAction'?(steps[e.action]||'крок анімації'):names[e.type];
+  const action=e=>{
+    const text=e.type==='sceneAction'?(steps[e.action]||'крок анімації'):names[e.type];
+    const scope=e.target&&(e.type==='sceneOpen'||['level','next','task'].includes(e.action));
+    return (e.auto?'автоматично ':'')+text+(scope?' · до '+e.target:'');
+  };
   for(const r of shown.sort((a,b)=>a.rows[0].at-b.rows[0].at)){
     out.push('',title(r.id)+' · '+outcome(r)+' · ≈ '+elapsed(r.ms),card(r.id).q);
     out.push(r.rows.filter(e=>e.type!=='digit').map(e=>clock(e.at)+' '+(e.type==='answer'?e.value+(e.ok?' ✓':' ✗'):action(e))).join(' · '));
@@ -941,7 +982,7 @@ const prompts={
  13:'Поклади по гайці в кожну коробку. Скільки взяв із запасу?',
  14:'Знайди дві довгі сторони. Яка їхня спільна довжина?',
  15:'Скільки коштують обидва моторчики?',
- 16:'Покрути колесо від 97 до 100. Як змінилися дев’ятки?',
+ 16:'Покрути колесо від 1 до 10. Що з’явилося після 9?',
  17:'Відмотай 100 м. Скільки ще треба відмотати до 168 м?',
  18:'Скільки сантиметрів в одній частині стрічки?',
  19:'Виклади один ряд. Скільки плиток у ньому?',
@@ -950,7 +991,7 @@ const prompts={
 const actions={10:'Пересунути стрілки',13:'Розкласти гайки',16:'Покрутити колесо',17:'Відрізати дріт',19:'Викласти плитку'};
 const play=ui('Play'), modal=ui('PlayDialog'), root=ui('PlayRoot');
 const scene=id=>actions[id]&&window.WorkshopScenes?.[id];
-let active=null;
+let active=null, counterIntro=true;
 function finishScene(){
  const session=active;
  if(!session)return;
@@ -958,7 +999,7 @@ function finishScene(){
  try{session.cleanup?.();}
  finally{
    root.replaceChildren();
-   C.log(session.task,'sceneClose');
+   C.log(session.task,'sceneClose',null,session.target);
    drawTrack();
  }
 }
@@ -969,23 +1010,29 @@ function closeScene(){
 ui('PlayBack').onclick=closeScene;
 modal.oncancel=e=>{e.preventDefault();closeScene();};
 modal.onclose=()=>{if(!modal.open)finishScene();};
-play.onclick=()=>{
+function openScene(auto=false){
  const mount=scene(card.id);
  if(!mount||modal.open)return;
- const session=active={task:card};
+ const counter=card.id===16;
+ const session=active={task:card,target:counter?10:undefined};
+ modal.toggleAttribute('data-counter',counter);
  ui('PlayTitle').textContent=card.title;
  modal.showModal();
  modal.scrollTop=0;
- C.log(card,'sceneOpen');
+ C.log(card,'sceneOpen',auto,session.target);
  try{
-   session.cleanup=mount(root,action=>{
-     if(session===active&&modal.open)C.log(session.task,'sceneAction',action);
+   session.cleanup=mount(root,(action,target)=>{
+     if(session!==active||!modal.open)return;
+     if(counter&&Number.isInteger(target))session.target=target;
+     C.log(session.task,'sceneAction',action,session.target);
    });
+   if(counter)root.querySelector('[data-action="wheel"]')?.focus({preventScroll:true});
  }catch(error){
    root.textContent='Не вдалося відкрити вправу. Повернися до задачі.';
    console.error(error);
  }
-};
+}
+play.onclick=()=>openScene();
 function drawTrack(){
  ui('Track').replaceChildren(...cards.map(c=>{
    const e=document.createElement('span');
@@ -1016,6 +1063,10 @@ function present(id){
  for(const key of ['Keys','Check','Skip','Hint','Easy','Explain'])ui(key).hidden=false;
  drawTrack();showInput();
  window.scrollTo(0,0);
+ if(card.id===16&&counterIntro&&scene(16)){
+   counterIntro=false;
+   openScene(true);
+ }
 }
 function input(key){
  if(ended||thinking)return;

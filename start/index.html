@@ -1,0 +1,528 @@
+<!doctype html>
+<!-- math-route-20-v1 --><html lang="uk"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#076a60">
+<title>Математична майстерня · 20 задач</title>
+<style>
+*{box-sizing:border-box}
+:root{--deep:#15394a;--green:#076a60;--pale:#e5f3eb;--border:#ceded7;--gold:#ffcf77;--sheet:#fffefa;color:var(--deep);background:#f8f7f0;font:17px/1.35 'Segoe UI',Arial,sans-serif}
+body,h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #db851e;outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+[hidden]{display:none!important}
+#workshop{width:min(1140px,96%);margin:auto;padding:14px 0 24px}
+.wbar,.wrow,.wbrand{display:flex;align-items:center;gap:10px}
+.wbar{justify-content:space-between;flex-wrap:wrap}
+.wbrand{font-weight:750;font-size:clamp(18px,2vw,24px);letter-spacing:-.5px}
+.wbrand svg{width:40px;height:40px}
+.wbtn{min-height:43px;padding:8px 14px;border:1px solid var(--border);background:var(--sheet);border-radius:14px;font-weight:650}
+.wbtn:not(:disabled):hover{background:#e5f4f1;box-shadow:0 2px 5px #172b390d}
+.wbtn:not(:disabled):active{transform:translateY(2px)}
+button.wmain{background:var(--green);color:white;border-color:var(--green)}
+button.wmain:not(:disabled):hover{background:#06554d}
+button.wgold{background:var(--gold);border-color:#edb63b}
+button.wgold:not(:disabled):hover{background:#ffc453}
+.wtracks{display:flex;gap:5px;margin:16px 1px 18px}
+.wtracks span{height:7px;background:#dee6df;flex:1;border-radius:9px}
+.wtracks span[data-s=done]{background:#319b80}
+.wtracks span[data-s=help]{background:#73aca7}
+.wtracks span[data-s=tried]{background:#dfbe87}
+.wtracks span.now{background:#fbb439;outline:2px solid #ba7015;outline-offset:1px}
+.wlayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,30%,330px);gap:20px}
+.weasel,.wpad{min-width:0;background:var(--sheet);border:1px solid var(--border);border-radius:24px;padding:20px;box-shadow:0 4px 0 #e1e6de}
+.weasel{display:flex;flex-direction:column;gap:12px}
+.wmeta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;line-height:1.15;font-size:17px;font-weight:650;color:var(--green)}
+#wNumber{background:var(--pale);border-radius:10px;padding:6px 10px}
+#wQ{font-size:clamp(22px,2.2vw,29px);line-height:1.21;font-weight:700;letter-spacing:-.4px;overflow-wrap:anywhere}
+#wArt{background:#f2f7ef;border:1px solid #d8e6d8;border-radius:16px;display:grid;align-items:center;flex:1;position:relative;overflow:hidden}
+#wArt svg{display:block;margin:auto;width:100%;height:auto;max-height:clamp(210px,42vh,400px)}
+.wtools{flex-wrap:wrap;gap:8px}
+.wtools .wbtn{flex:1 1 auto}
+.wpad{display:flex;flex-direction:column;gap:12px;align-self:start}
+.wanswer{display:flex;align-items:center;justify-content:space-between;border:2px solid #7dafa3;background:#f1faf5;padding:4px 14px;border-radius:16px;gap:8px;min-height:66px}
+#wValue{font-size:clamp(28px,3vw,40px);font-weight:750;letter-spacing:1px}
+#wUnit{font-size:17px;font-weight:600;line-height:1.1;overflow-wrap:anywhere;text-align:right}
+#wKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#wKeys button{padding:4px 0;font-size:24px;font-weight:700;min-height:clamp(44px,6.8vh,63px);box-shadow:0 2px 0 #d6e1dd}
+#wKeys .wspecial{background:#edf3f0;font-size:20px}
+#wCheck,#wNext{font-size:21px;min-height:54px}
+#wSkip{border-color:transparent;background:transparent;line-height:1.1;min-height:36px}
+#wFeedback{border-radius:14px;background:#fff1ce;padding:12px 14px;font-size:19px;overflow-wrap:anywhere}
+#wFeedback[data-kind=good]{background:#ddf5e9}
+#wFeedback strong{display:block;margin-bottom:3px}
+.wpop{max-height:90dvh;width:min(850px,95%);border:1px solid var(--border);border-radius:24px;box-shadow:0 16px 54px #0f302d40;padding:22px;background:var(--sheet);color:var(--deep)}
+.wpop::backdrop{background:#122a35a8}
+.wpop h2{font-size:24px}
+.wpop h3{font-size:17px;margin:12px 0 7px;color:var(--green)}
+.wlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:7px}
+.wlist button{font-size:16px;text-align:left;line-height:1.1;padding:8px}
+.wlist button[data-s=done]{background:#e0f2e8}
+.wlist button[aria-current=true]{border:2px solid var(--green)}
+#wRest{width:min(460px,95%);text-align:center}
+#wRest p{margin:10px auto 22px}
+#wRest .wrow{justify-content:center;flex-wrap:wrap}
+#wFault{background:#fff2d6;border-radius:14px;padding:15px}
+#wCall{font-size:18px;font-weight:650}
+@media(max-width:790px){
+#workshop{padding:9px 0 22px}
+.wbrand{font-size:18px}.wbrand svg{width:31px;height:31px}
+.wbar,.wrow{gap:6px}
+.wtracks{margin:12px 0}
+.wbtn{min-height:41px;font-size:16px;padding:6px 10px}
+.wlayout{grid-template-columns:1fr;gap:10px}
+.weasel,.wpad{padding:11px;border-radius:18px;gap:8px}
+.wmeta{font-size:15px}
+#wQ{font-size:20px}
+#wArt svg{max-height:36vh}
+.wpad{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.wanswer,#wKeys,#wCall,#wNext{grid-column:1/-1}
+#wKeys{grid-template-columns:repeat(6,1fr);gap:5px}
+#wKeys button{font-size:20px;min-height:44px}
+.wanswer{min-height:44px}
+#wCheck,#wNext{font-size:18px;min-height:46px}
+#wSkip,#wCall{font-size:16px}
+.wtools .wbtn{font-size:15px;padding:6px}
+.wpop{padding:14px}
+}
+@media(max-width:580px){.wbar .wrow{width:100%}.wbar .wrow button{flex:1;font-size:15px;padding:5px 2px}.wlist{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<main id="workshop">
+<header class="wbar">
+<div class="wbrand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#076a60"/><circle cx="13" cy="13" r="6" fill="#ffcf77"/><rect x="22" y="7" width="12" height="12" rx="3" fill="#fff"/><path d="M7 32L14 21L21 32Z" fill="#fff"/><path d="M25 30L33 22" stroke-width="5" stroke-linecap="round" stroke="#ffcf77"/></svg>Математична майстерня</div>
+<div class="wrow"><button class="wbtn wmain" id="wMenu">Усі 20 задач</button><button class="wbtn" id="wPause">Відпочити</button><button class="wbtn" id="wReport">Підсумок</button></div>
+</header>
+<div id="wTrack" class="wtracks" aria-hidden="true"></div>
+<div id="wFault" role="alert">Вправи не завантажилися. Спробуйте знову відкрити урок.</div>
+<div class="wlayout" id="wTask" hidden>
+<section class="weasel">
+<div class="wmeta"><span id="wNumber"></span><span id="wTitle"></span></div>
+<h1 id="wQ"></h1>
+<div id="wArt"></div>
+<div id="wFeedback" hidden aria-live="polite"><strong id="wLead"></strong><p id="wText"></p></div>
+<div class="wrow wtools"><button class="wbtn wgold" id="wHint">Підказка</button><button class="wbtn" id="wEasy">Простіше</button><button class="wbtn" id="wExplain">Покажи як</button></div>
+</section>
+<section class="wpad" aria-label="Відповідь">
+<p id="wCall">Введи число й натисни «Перевірити».</p>
+<div class="wanswer"><output id="wValue" aria-label="Моя відповідь">?</output><span id="wUnit"></span></div>
+<div id="wKeys" aria-label="Цифри"></div>
+<button class="wbtn wmain" id="wCheck" disabled>Перевірити</button>
+<button class="wbtn wmain" id="wNext" hidden>Наступна задача →</button>
+<button class="wbtn" id="wSkip">Інша задача →</button>
+</section></div>
+</main>
+<dialog class="wpop" id="wMap"><div class="wbar"><h2>Обери задачу</h2><button class="wbtn" id="wClose">Назад</button></div><div id="wChoices"></div></dialog>
+<dialog class="wpop" id="wRest"><h2 id="wRestTitle">Час перепочити</h2><p id="wRestText">Зупинимося тут. Можна повернутися, коли захочеш.</p><div class="wrow"><button class="wbtn wmain" id="wContinue">Продовжити</button><button class="wbtn" id="wPick">Обрати задачу</button></div></dialog>
+<script>
+(function(){
+'use strict';
+const names=['Числа й розряди','Додавання й віднімання','Рівні групи','Вимірювання й фігури','Життєві задачі'];
+const list=[];
+function card(title,q,picture,answer,unit,hint,why) {
+  const id=list.length+1;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="'+title+'" font-family="system-ui, sans-serif" stroke-linejoin="round" stroke-linecap="round">'+picture+'</svg>';
+  list.push({id,topic:names[(id-1)%5],level:Math.ceil(id/5),title,q,svg,answer,unit,hint,why});
+}
+const teal='#087865',blue='#3468aa',ink='#183949',gold='#efa037',wood='#bb7237',edge='#a8cfc9',cream='#fff8e7',mint='#dcf3e7';
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const box=(x,y,w,h,c,r=8,s='none',b=2)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+b+'"/>';
+const dot=(x,y,r,c,s='none',b=2)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+b+'"/>';
+const txt=(x,y,v,z=29,c=ink)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="'+z+'" fill="'+c+'" font-weight="700">'+v+'</text>';
+const line=(x,y,u,v,c=ink,z=4)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+z+'"/>';
+const g=(x,y,inside,scale=1)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+inside+'</g>';
+const nut=(x,y,k=1)=>g(x,y,'<path d="M-40 4 -20 -31 20 -31 40 4 40 11 20 45 -20 45 -40 11Z" fill="#657e8e"/><path d="M-40 0 -20 -35 20 -35 40 0 20 35 -20 35Z" fill="#c4d8df" stroke="#527086" stroke-width="3"/>'+dot(0,0,18,'#eff9fa','#638496',5)+line(-16,-28,15,-28,'white',4),k);
+const apple=(x,y,k=1)=>g(x,y,'<path d="M0 -18 C-40 -40 -40 13 -14 28 Q-8 31 0 27 Q8 31 14 28 C40 13 40 -40 0 -18" fill="#e85944" stroke="#b34234" stroke-width="2"/><path d="M0 -22 Q4 -42 25 -38 Q20 -19 0 -22" fill="#438845"/>'+line(0,-15,-4,-31,wood)+dot(-14,-8,5,'#ffbba3'),k);
+const battery=(x,y)=>g(x,y,box(-9,-47,18,10,'#567586',3)+box(-21,-39,42,85,ink,8)+box(-20,-38,40,30,gold,6)+line(-8,-22,8,-22)+line(0,-30,0,-14)+line(-7,31,7,31,'white'));
+const coin=(x,y,v)=>dot(x,y,50,'#e49c31','#b87720',3)+dot(x,y-3,45,'#ffda7d','#ffefbd',4)+txt(x,y-13,v,31,'#7a4818')+txt(x,y+21,'грн',16,'#7a4818');
+const ruler=(start,end)=>box(50,154,500,82,'#ffe0a6',6,wood)+many(11,i=>line(70+i*46,155,70+i*46,181,wood,3)+txt(70+i*46,206,i,23))+txt(300,262,'см',21)+box(70+start*46,91,46*(end-start),42,'#e6a465',3,wood)+line(82+start*46,105,58+end*46,105,'#f7c496')+ [start,end].map(i=>line(70+46*i,78,70+46*i,151,teal,3)).join('');
+const tray=(x,y,w,h)=>box(x,y,w,h,'#d1e2df',18)+box(x,y-6,w,h,'#fff',18,edge,3);
+
+const bar=(x,y,w,label,c)=>box(x,y,w,70,c,6,'white',3)+txt(x+w/2,y+35,label,33,ink);
+const wire=(x,y,w,color)=>box(x-9,y-6,w+18,12,'#c08042',2)+box(x,y-12,w,24,color,5)+line(x+6,y-5,x+w-6,y-5,'#ffffff80',3);
+const tiles=(cols,rows,unit,inside)=>{let w=cols*48,h=rows*48,x=(600-w)/2,y=(300-h)/2;return box(x,y,w,h,mint,0,teal,4)+(inside?many(cols-1,i=>line(x+(i+1)*48,y,x+(i+1)*48,y+h,edge,2))+many(rows-1,i=>line(x,y+(i+1)*48,x+w,y+(i+1)*48,edge,2)):many(cols,i=>many(rows,j=>dot(x+24+i*48,y+24+j*48,8,'#69b784'))))+txt(300,y-27,cols+' '+unit)+txt(x-50,150,rows+' '+unit);};
+card('Гайки','Скільки гайок на таці?',tray(50,40,500,228)+many(7,i=>nut(i<4?126+116*i:184+116*(i-4),i<4?97:201)),7,'шт.','Полічи верхній ряд, далі нижній.','Угорі чотири, унизу три. Разом 4 + 3 = 7.');
+card('Збір яблук','Скільки яблук у двох кошиках разом?',tray(31,55,258,192)+tray(315,55,252,192)+many(5,i=>apple(i<3?83+76*i:121+76*(i-3),i<3?106:190))+many(3,i=>apple(i<2?399+85*i:441,i<2?106:190)),8,'шт.','Почни з повнішого кошика. Дорахуй яблука з другого.','П’ять яблук і ще три. Разом 5 + 3 = 8.');
+card('Батарейки','Скільки батарейок у всіх наборах?',many(3,i=>tray(49+174*i,87,148,136)+battery(96+174*i,149)+battery(150+174*i,149)),6,'шт.','У кожному наборі пара. Рахуй парами.','Три пари. Маємо 2 + 2 + 2 = 6.');
+card('Дощечка','Яка довжина дощечки в сантиметрах?',ruler(0,6),6,'см','Знайди нуль. Де закінчується дощечка?','Від нуля до шести є шість проміжків по сантиметру.');
+card('Кишенькові гроші','Скільки гривень разом?',coin(150,150,5)+coin(300,150,2)+coin(450,150,2),9,'грн','Подивись на числа. Додай дві однакові монети.','Дві монети по дві гривні дають чотири. Ще п’ять — разом 9 грн.');
+card('Десятки дротів','У кожній в’язці по десять дротів. Скільки всього дротів на малюнку?',many(2,j=>g(173*j,0,many(10,i=>g(65,52+21*i,wire(0,0,175,blue),.71)))+box(115+173*j,29,27,232,gold,7,'#ba751d'))+many(4,i=>wire(420,78+48*i,121,teal)),24,'шт.','Полічи цілі десятки. Додай окремі дроти.','Дві в’язки дають двадцять. Ще чотири — 20 + 4 = 24.');
+card('Лампочки','Було 13 лампочок. Перекреслені зняли. Скільки лишилося?',many(13,i=>g((i<7?72:110)+(i%7)*76,i<7?92:204,box(-12,19,24,21,ink,4)+dot(0,-4,27,i<8?'#ffdb68':'#c6d5db',i<8?gold:'#78939e',3)+dot(-10,-13,6,'white')+(i>=8?line(-28,-31,28,30,'#b34535',6):''))),8,'шт.','Скільки зняли? Спершу відніми три до десятка.','Зняли п’ять. Від тринадцяти відніми три, потім ще два. Залишилося 8.');
+card('Розсада','Скільки саджанців у чотирьох рядах?',box(87,16,426,268,'#eec995',19,wood)+many(20,i=>g(140+i%5*80,54+63*Math.floor(i/5),dot(0,0,26,'#8b5538','#c38146',4)+'<path d="M0 7 Q-26 5 -19 -15 Q1 -15 0 7 M0 5 Q2 -15 18 -12 Q22 5 0 5" fill="#a7d675"/>'+line(0,4,0,15,'#80bb52'))),20,'шт.','Полічи один ряд. Повтори цю кількість для кожного ряду.','Чотири ряди по п’ять. Маємо 5 + 5 + 5 + 5 = 20.');
+card('Вимірювання','Дощечка починається не з нуля. Яка її довжина в сантиметрах?',ruler(3,10),7,'см','Полічи проміжки від лівого краю до правого.','Правий край на десяти, лівий на трьох. Довжина 10 − 3 = 7 см.');
+const clock=(x,h,m,label)=>{
+  const point=(t,r)=>[Math.sin(t*2*Math.PI)*r,-Math.cos(t*2*Math.PI)*r];
+  return g(x,132,dot(0,0,105,'white',teal,7)+many(12,i=>txt(...point(i/12,83),i||12,23))+line(0,0,...point((h+m/60)/12,48),ink,9)+line(0,0,...point(m/60,66),blue,6)+dot(0,0,8,gold)+txt(0,134,label,24));
+};
+card('Перерва','Скільки хвилин тривала перерва?',clock(156,10,0,'Початок')+clock(444,10,30,'Кінець'),30,'хв','Веди пальцем за довгою синьою стрілкою від дванадцяти до шести. Кожен крок між числами — п’ять хвилин.','Стрілка пройшла пів кола. Шість кроків по п’ять хвилин дають 30 хв.');
+const bin=(x,n)=>g(x,0,box(-78,92,156,106,'#ebbe79',6,wood)+line(0,93,0,197,'#cd8a40',21)+box(-52,110,104,67,cream,8)+txt(0,143,n,34));
+card('Коробки деталей','Скільки деталей разом у коробках і на столі?',bin(102,100)+bin(274,100)+bin(446,100)+many(4,i=>nut(173+i*84,241,.57))+txt(276,47,'У кожній по сто',25),304,'шт.','Склади сотні, потім додай окремі деталі. Десятків немає.','У коробках 300 деталей. Чотири окремі дають 304. Середня цифра — нуль.');
+card('Замовлення','Треба 72 деталі. Уже є 45. Скільки ще зробити?',bar(49,167,314,'45',mint)+bar(363,167,188,'?','#ffdf9e')+bar(49,64,502,'72','#c6defb'),27,'шт.','Від сорока п’яти дійди до п’ятдесяти, тоді до сімдесяти двох. Склади обидва кроки.','Спершу додай 5. Далі ще 22. Не вистачає 27 деталей.');
+card('Пакування','Поділи 24 гайки порівну між чотирма коробками. Скільки в одній?',many(24,i=>nut(52+45*(i%12),44+51*Math.floor(i/12),.45))+many(4,i=>g(87+i*142,207,box(-59,-42,118,84,'#fbe2b4',8,wood,3)+txt(0,1,'?',33))),6,'шт.','По черзі клади в кожну коробку одну гайку. Скільки повних кіл вийде?','За коло розклали чотири. Шість кіл — це 24 гайки. В одній коробці 6.');
+card('Огорожа','Скільки метрів огорожі треба на всі сторони грядки?',tiles(5,4,'м',false),18,'м','Проведи пальцем уздовж кожного краю. Є дві довгі та дві короткі сторони.','Два довгі краї разом 10 м, два короткі — 8 м. Уся огорожа 18 м.');
+const motor=x=>g(x,103,wire(-98,0,53,wood)+box(38,-6,51,12,'#466274',4)+box(-55,-42,110,86,'#aec7d7',13,'#516f83',3)+box(-57,-44,26,90,teal,9)+line(-18,-25,36,-25,'#e4f3fd',7)+line(23,10,23,29,ink,6)+line(39,10,39,29,ink,6)+txt(0,90,'35 грн',24));
+card('Два моторчики','Купуємо два моторчики по 35 грн. Скільки решти зі ста гривень?',motor(128)+motor(340)+box(456,57,128,89,mint,7,teal)+txt(520,100,'100',36,teal)+txt(520,178,'грн',23),30,'грн','Додай ціни двох моторчиків. Скільки залишиться від ста?','Два моторчики коштують 35 + 35 = 70 грн. Решта 100 − 70 = 30 грн.');
+card('Лічильник','Лічильник показує 1 999 обертів. Яке число буде після ще одного оберту?',box(40,64,520,171,ink,26)+many(4,i=>box(71+117*i,89,106,118,'#30505f',8)+txt(124+i*117,147,i?9:1,72,'white'))+txt(300,265,'+ 1 оберт',26,teal),2000,'об.','Почни з правої дев’ятки. Після дев’яти колесо показує нуль і рухає сусіднє.','Три дев’ятки стають нулями. Кількість тисяч зростає на одну. Лічильник покаже 2 000.');
+card('Котушка дроту','На котушці було 402 м. Відрізали 168 м. Скільки метрів лишилося?',dot(154,145,108,'#f1c88f',wood,4)+many(6,i=>dot(154,145,92-i*10,'none','#b45f31',8))+dot(154,145,32,cream,wood,5)+txt(154,145,'?',32)+wire(306,148,222,blue)+txt(418,102,'168 м')+txt(300,275,'Було 402 м',25),234,'м','Спершу забери сто. Потім шістдесят. Наприкінці вісім.','402 − 100 = 302. Ще 60 дає 242. Після останніх 8 залишиться 234 м.');
+card('Частина стрічки','Стрічка має 36 см. Її поділили на чотири рівні частини. Скільки сантиметрів займають три зелені частини?',many(4,i=>bar(40+i*130,117,130,'',i<3?'#45b888':'#d7e2e9'))+line(40,92,560,92)+line(40,80,40,104)+line(560,80,560,104)+txt(300,54,'36 см')+line(40,214,430,214,teal)+line(40,202,40,226,teal)+line(430,202,430,226,teal)+txt(235,251,'? см',30,teal),27,'см','Поділи довжину стрічки на чотири. Візьми три такі частини.','Одна частина 36 : 4 = 9 см. Три разом 9 · 3 = 27 см.');
+card('Плитка','Скільки плиток закриють підлогу? Кожна клітинка — одна плитка.',tiles(7,4,'дм',true),28,'шт.','Полічи клітинки одного ряду. Скільки таких рядів усього?','Сім плиток у кожному з чотирьох рядів. Разом 7 · 4 = 28 плиток.');
+const truck=g(97,113,box(-68,-47,86,63,teal,7)+box(20,-28,48,45,gold,7)+box(27,-22,31,19,'#ccecf8',4)+[-37,41].map(x=>dot(x,17,16,ink)+dot(x,17,7,'#cedae1')).join(''));
+card('Доставка','Фургон щогодини долає 60 км. За скільки годин він проїде 180 км?',truck+box(33,146,529,28,ink,8)+many(12,i=>line(51+43*i,160,70+43*i,160,cream,3))+txt(301,80,'60 км за годину',26)+line(44,204,555,204,teal)+dot(44,204,8,gold)+dot(555,204,8,gold)+txt(300,243,'180 км',31)+box(494,79,66,65,'#e8b66b',2,wood)+line(527,81,527,141,wood,9),3,'год','Почни з нуля. Рухайся кроками по шістдесят кілометрів до кінця шляху.','За годину 60 км, за дві 120 км, за три 180 км. Потрібно 3 години.');
+// Підказки з моделлю першого кроку. Відповідь показує інтерфейс тільки після спроби або запиту.
+const overlay=(id,addition)=>{ const c=list[id-1]; c.hintSvg=c.svg.replace('</svg>',addition+'</svg>'); };
+const outline=(x,y,w,h)=>box(x,y,w,h,'none',12,teal,4);
+const step=(n,x,y)=>dot(x,y,17,teal)+txt(x,y,n,21,'white');
+const arrow=(x,y)=>line(x,y,x+42,y,teal,5)+line(x+31,y-11,x+42,y,teal,5)+line(x+31,y+11,x+42,y,teal,5);
+function sketch(id,picture){list[id-1].hintSvg=list[id-1].svg.match(/^<svg[^>]*>/)[0]+picture+'</svg>';}
+overlay(1,outline(63,45,474,102)+outline(120,157,360,98)+step(1,36,94)+step(2,89,203));
+overlay(2,txt(160,268,'5')+txt(310,268,'+')+txt(442,268,'?'));
+overlay(3,many(3,i=>txt(123+174*i,251,'2'))+txt(210,251,'+')+txt(384,251,'+'));
+function lengths(id,start,end){overlay(id,many(end-start,i=>box(72+(start+i)*46,34,42,28,i%2?mint:'#acd9cb',4))+txt(93+start*46,47,'1',21)+txt(139+start*46,47,'2',21)+txt(47+end*46,47,'?',21));}
+lengths(4,0,6);lengths(9,3,10);
+overlay(5,outline(239,88,275,124)+txt(372,242,'2 + 2',27));
+overlay(6,txt(128,273,'10')+txt(301,273,'10')+txt(477,273,'?')+txt(212,273,'+')+txt(388,273,'+'));
+sketch(7,many(13,i=>dot((i<10?41:213)+(i%10)*57,i<10?89:197,22,i<10?gold:'#d0dde1'))+outline(11,52,576,76)+many(3,i=>line(193+57*i,176,231+57*i,218,'#b34535',6))+txt(298,265,'13 − 3 = 10',27));
+overlay(8,outline(94,21,412,64)+txt(553,54,'5')+many(3,i=>txt(553,117+63*i,'?')));
+overlay(10,'<path d="M156 17 A115 115 0 0 1 156 247" fill="none" stroke="#db8221" stroke-width="7"/>'+many(7,i=>dot(156+115*Math.sin(i*Math.PI/6),132-115*Math.cos(i*Math.PI/6),6,wood))+txt(257,28,'+5 хв',18));
+sketch(11,bar(50,57,165,'Сотні',mint)+bar(217,57,165,'Десятки',cream)+bar(384,57,165,'Одиниці','#c6defb')+txt(132,190,'3',52)+txt(299,190,'0',52)+txt(466,190,'?',52));
+sketch(12,txt(80,150,'45',45)+arrow(148,150)+txt(170,97,'+5')+txt(285,150,'50',45)+arrow(373,150)+txt(390,97,'+ ?')+txt(512,150,'72',45));
+sketch(13,many(4,i=>g(87+i*142,174,box(-59,-42,118,84,'#fbe2b4',8,wood,3)+nut(0,-4,.69)))+txt(300,67,'24 − 4 = 20',35)+txt(300,254,'Ще 20 гайок',24));
+overlay(14,txt(300,273,'5 м')+txt(470,150,'4 м')+line(180,54,420,54,gold,6)+line(180,246,420,246,gold,6));
+sketch(15,bar(60,55,480,'100 грн','#d9f1fc')+bar(60,130,168,'35',mint)+bar(228,130,168,'35',mint)+bar(396,130,144,'?',cream)+txt(300,252,'35 + 35',33));
+overlay(16,box(417,79,121,137,'none',11,gold,5));
+sketch(17,txt(300,65,'402 − 100 = 302',35)+txt(300,150,'302 − 60 = ?',35,teal)+txt(300,237,'? − 8',35));
+overlay(18,outline(42,119,126,66)+txt(105,149,'36 : 4',25));
+overlay(19,box(132,54,336,48,'#efae3e70',0,wood,3)+txt(515,78,'7',28));
+sketch(20,txt(300,47,'180 км',33)+many(3,i=>bar(45+i*170,108,170,'60 км',i%2?cream:mint)+txt(130+i*170,224,'1 год',27)));
+window.CARDS=list;
+})();
+
+</script>
+<script>
+/* Окремий локальний журнал. Без мережевих викликів і персональних полів. */
+(() => {
+'use strict';
+const prefix='math.route.v1.',pointer=prefix+'active';
+const now=()=>Date.now(), date=t=>new Date(t).toLocaleDateString('uk-UA'),clock=t=>new Date(t).toLocaleTimeString('uk-UA');
+const fresh=()=>({at:now(),id:now()+'-'+Math.random().toString(36).slice(2),rows:[],v:1});
+const valid=s=>s && s.v===1 && Number.isFinite(s.at) && typeof s.id==='string' && Array.isArray(s.rows)
+  && s.rows.every(r=>r && Number.isInteger(r.id)&&r.id>=1&&r.id<=20&&Number.isFinite(r.at)&&Number.isFinite(r.ms));
+let lesson=fresh(),last=null,failed=false,anchor,dialog;
+const card=id=>window.CARDS.find(c=>c.id===id),group=id=>(id-1)%5;
+function warn(){
+  failed=true;
+  if(!document.body||document.getElementById('route-warn'))return;
+  const p=document.createElement('div');p.id='route-warn';p.setAttribute('role','alert');
+  p.style.cssText='padding:8px;background:#fff1ba;color:#452409;text-align:center;font:16px system-ui';
+  p.textContent='Запис у браузер недоступний. Збережіть файл у підсумку до закриття.';document.body.prepend(p);
+}
+try{
+  const id=localStorage.getItem(pointer);
+  if(id){
+    const raw=localStorage.getItem(prefix+id),o=JSON.parse(raw);
+    if(!valid(o)||o.id!==id)warn();
+    else if(date(o.at)===date(now())){lesson=o;last=raw;}
+  }
+}catch(_){warn();}
+function save(){
+  try{
+    if(localStorage.getItem(prefix+lesson.id)!==last)lesson.id=fresh().id;
+    const raw=JSON.stringify(lesson);
+    localStorage.setItem(prefix+lesson.id,raw);last=raw;
+    localStorage.setItem(pointer,lesson.id);return true;
+  }catch(_){warn();return false;}
+}
+const pause=()=>{anchor=null;};
+for(const n of ['blur','focus','pagehide'])window.addEventListener(n,pause);
+document.addEventListener('visibilitychange',pause);
+const work=e=>['answer','hint','explain','digit'].includes(e.type);
+function log(c,type,value){
+  if(!c||!card(c.id))return;
+  const t=now(), on=!document.hidden&&(!document.hasFocus||document.hasFocus());
+  const dt=on&&anchor&&anchor.id===c.id&&date(t)===date(anchor.at)?t-anchor.at:0;
+  const r={id:c.id,type,at:t,ms:work({type})&&dt>0&&dt<=60000?dt:0};
+  if(type==='answer'){r.value=Number(value);r.ok=r.value===c.answer;}
+  lesson.rows.push(r);
+  anchor=on&&['show','digit','hint','answer'].includes(type)&&!r.ok?{at:t,id:c.id}:null;
+  save();
+}
+function start(c){pause();if(failed)warn();log(c,'show');}
+function touch(c){log(c,'digit');}
+function info(id,s=lesson){
+  const rows=s.rows.filter(r=>r.id===id),a=rows.filter(r=>r.type==='answer');
+  const first=rows.find(r=>['answer','hint','explain'].includes(r.type));
+  return {id,rows,a,ok:a.some(r=>r.ok),first:!!first?.ok,signal:rows.some(r=>!['show','pause'].includes(r.type)),
+    ms:rows.reduce((sum,r)=>sum+r.ms,0),at:rows.filter(work).at(-1)?.at,
+    hint:rows.some(r=>r.type==='hint'),explained:rows.some(r=>r.type==='explain')};
+}
+function status(id){const r=info(id);return r.ok?(r.first?'done':'help'):r.signal?'tried':'';}
+function next(c,mode='next'){
+  const all=window.CARDS.map(c=>info(c.id));
+  const free=r=>!r.signal&&r.id!==c?.id;
+  if(mode==='easy'&&c){
+    if(c.id>5)return c.id-5;
+    return all.find(r=>r.id<=5&&free(r))?.id||null;
+  }
+  const prior=lesson.rows.at(-1);
+  if(!c&&prior&&!info(prior.id).ok&&!['skip','easy','explain'].includes(prior.type))return prior.id;
+  const begin=c?(group(c.id)+1)%5:0,picks=[];
+  for(let offset=0;offset<5;offset++){
+    const g=(begin+offset)%5;
+    const pack=all.filter(r=>group(r.id)===g);
+    const seen=pack.filter(r=>r.signal);
+    // Якщо на цьому щаблі була потрібна опора, вище автоматично не йдемо.
+    // Учитель може вибрати будь-яку картку вручну, якщо є інші спостереження.
+    const upper=Math.max(0,...seen.filter(r=>r.first).map(r=>r.id));
+    const wait=seen.find(r=>r.id>upper&&!r.first);
+    const open=pack.filter(r=>free(r)&&(!wait||r.id<wait.id));
+    if(!open.length)continue;
+    const prev=seen.filter(r=>r.at).sort((a,b)=>b.at-a.at)[0];
+    const target=prev?prev.id+(prev.first?5:-5):g+6;
+    open.sort((a,b)=>Math.abs(a.id-target)-Math.abs(b.id-target));
+    picks.push({id:open[0].id,n:seen.length});
+  }
+  return picks.sort((a,b)=>a.n-b.n)[0]?.id||null;
+}
+const elapsed=ms=>ms===0?'невідомо':ms<1000?'менш як 1 с':Math.round(ms/1000)+' с';
+const title=id=>'№'+id+' «'+card(id).title+'»';
+function outcome(r){
+  if(r.first)return 'правильно з першої спроби без підказки на екрані';
+  if(r.ok)return r.explained?'правильно, був розбір':r.hint?'правильно, була підказка':'правильно після виправлення';
+  if(r.explained)return 'перегляд розбору';
+  if(r.a.length)return 'поки без правильної відповіді';
+  if(r.hint)return 'була підказка';
+  if(r.at)return 'розпочато';
+  return r.signal?'пропуск або спрощення':'лише відкрито';
+}
+function lines(s){
+  const all=window.CARDS.map(c=>info(c.id,s)),shown=all.filter(r=>r.rows.length);
+  const done=shown.filter(r=>r.ok),first=s.rows.find(work);
+  const out=['Математична майстерня · '+date(s.at)+' · '+clock(s.at),
+    first?'Перша дія у вправі о '+clock(first.at):'Дій у вправах ще немає.',
+    'Вправ з відповіддю · '+shown.filter(r=>r.a.length).length+' із 20. Правильно · '+done.length+'.',
+    'З першої спроби без допомоги на екрані · '+done.filter(r=>r.first).length+'.',
+    'Виміряний активний час ≈ '+elapsed(shown.reduce((sum,r)=>sum+r.ms,0))+'.',
+    '', 'ЩО СПРОБУВАТИ НАСТУПНОГО РАЗУ'];
+  for(let g=0;g<5;g++){
+    const pack=all.filter(r=>group(r.id)===g);
+    const win=pack.filter(r=>r.first).at(-1);
+    const support=pack.find(r=>!r.first&&(r.a.length||r.hint||r.explained)&&r.id>(win?.id||0));
+    let rec;
+    if(support){
+      const simpler=pack.filter(r=>r.id<support.id&&!r.first).at(-1);
+      rec=title(support.id)+' · '+outcome(support)+'. '+(simpler?'Простіша проба — '+title(simpler.id)+'.':'Дати подібну задачу з предметами й іншими числами.');
+    }else if(win){
+      rec=title(win.id)+' · вдалося одразу. '+(win.id<=15?'Спробувати '+title(win.id+5)+'.':'Перевірити спосіб на іншому прикладі.');
+    }else rec='Замало даних. Спробувати '+title(g+6)+'.';
+    out.push('',card(g+1).topic+' — '+rec);
+  }
+  out.push('','ПЕРЕБІГ ЗАНЯТТЯ');
+  const names={show:'відкрито',hint:'підказка',explain:'розбір',skip:'пропуск',pause:'пауза',easy:'простішу'};
+  for(const r of shown.sort((a,b)=>a.rows[0].at-b.rows[0].at)){
+    out.push('',title(r.id)+' · '+outcome(r)+' · ≈ '+elapsed(r.ms),card(r.id).q);
+    out.push(r.rows.filter(e=>e.type!=='digit').map(e=>clock(e.at)+' '+(e.type==='answer'?e.value+(e.ok?' ✓':' ✗'):names[e.type])).join(' · '));
+  }
+  out.push('','Однієї відповіді замало для висновку про клас, інтерес або самостійність. Допомогу дорослого й бажання продовжувати позначте окремо.',
+    'Оцінка часу за діями до 60 с одна від одної з відкриття вправи. Довгі проміжки, паузи й приховане вікно не додаються. Місцевий час.',
+    'Записи тільки в цьому браузері. Збережіть звіт, щоб перенести його на інший пристрій.');
+  return out.join('\n');
+}
+function download(o,json){
+  const body=json?JSON.stringify(o):lines(o);
+  const url=URL.createObjectURL(new Blob([body],{type:json?'application/json':'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='math-'+o.at+(json?'.json':'.txt');a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function report(){
+  pause();
+  if(dialog?.open)return;
+  dialog=document.createElement('dialog');
+  dialog.setAttribute('aria-label','Підсумок заняття');
+  dialog.style.cssText='box-sizing:border-box;color:#133937;width:min(740px,96vw);padding:18px 20px;border:0;border-radius:18px;background:#fffdf7;max-height:93dvh;overflow:auto;margin:auto;text-align:left';
+  const add=(tag,text,style='')=>{
+    const n=document.createElement(tag);n.textContent=text;n.style.cssText=style;dialog.append(n);return n;
+  };
+  const btn=(text,fn)=>{const b=add('button',text,'padding:10px 12px;color:white;background:#066a62;border:0;cursor:pointer;font:600 16px system-ui;border-radius:12px;margin:3px;min-height:44px');b.type='button';b.onclick=fn;return b;};
+  btn('Закрити',()=>dialog.close()).style.float='right';
+  add('h2','Підсумок заняття','font:700 24px system-ui;margin:6px 0 14px');
+  const list=[lesson];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!k||!k.startsWith(prefix)||k===pointer||k===prefix+lesson.id)continue;
+      const obj=JSON.parse(localStorage.getItem(k));if(valid(obj))list.push(obj);
+    }
+  }catch(_){warn();}
+  let selected=lesson;
+  if(list.length>1){
+    const menu=add('select','','display:block;max-width:100%;font:16px system-ui;padding:8px;margin-bottom:8px');
+    menu.setAttribute('aria-label','Заняття');
+    for(const o of [lesson,...list.slice(1).sort((a,b)=>b.at-a.at)])menu.add(new Option((o===lesson?'Поточне · ':'')+date(o.at)+' '+clock(o.at),o.id));
+    menu.onchange=()=>{selected=list.find(o=>o.id===menu.value);text.textContent=lines(selected);};
+  }
+  btn('Зберегти звіт TXT',()=>download(selected,false));
+  btn('Дані JSON',()=>download(selected,true));
+  btn('Новий урок',()=>{
+    if(failed){alert('Спершу збережіть звіт. Немає доступу до пам’яті браузера.');return;}
+    const old=lesson,raw=last;lesson=fresh();last=null;
+    if(save())location.reload();else{lesson=old;last=raw;}
+  });
+  if(failed)add('p','Збережіть файл до закриття вкладки. Є проблема зі сховищем.');
+  const text=add('div',lines(selected),'font:17px/1.46 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 0');
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);dialog.showModal();
+}
+window.Coach={start,log,next,status,report,touch,pause};
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const ui=k=>document.getElementById('w'+k);
+const C=window.Coach, cards=window.CARDS;
+if (!C || !Array.isArray(cards) || cards.length!==20) return;
+let card, buffer='', ended=false, needsReplace=false, helped=false;
+function drawTrack(){
+ ui('Track').replaceChildren(...cards.map(c=>{
+   const e=document.createElement('span');
+   e.dataset.s=C.status(c.id);if(c===card)e.className='now';return e;
+ }));
+}
+function showInput(){
+ ui('Value').textContent=buffer||'?';
+ ui('Check').disabled=!buffer||needsReplace;
+}
+function present(id){
+ card=cards.find(c=>c.id===id)||cards[0];
+ C.start(card);
+ buffer='';ended=false;helped=false;needsReplace=false;
+ ui('Number').textContent='Задача '+card.id;
+ ui('Title').textContent=card.title;
+ ui('Q').textContent=card.q;
+ ui('Unit').textContent=card.unit;
+ ui('Art').innerHTML=card.svg;
+ ui('Call').textContent='Введи число й натисни «Перевірити».';
+ ui('Fault').hidden=true;
+ ui('Task').hidden=false;
+ ui('Feedback').hidden=true;
+ ui('Next').hidden=true;
+ for(const key of ['Keys','Check','Skip','Hint','Easy','Explain'])ui(key).hidden=false;
+ drawTrack();showInput();
+ window.scrollTo(0,0);
+}
+function input(key){
+ if(ended)return;
+ if(key==='del')buffer=buffer.slice(0,-1);
+ else if(key==='clear')buffer='';
+ else{
+   if(needsReplace||buffer==='0')buffer='';
+   if(buffer.length>=5)return;
+   if(!buffer)C.touch?.(card);
+   buffer+=key;
+ }
+ needsReplace=false;
+ showInput();
+}
+function feedback(lead,text,kind='hint'){
+ ui('Feedback').hidden=false;
+ ui('Feedback').dataset.kind=kind;
+ ui('Lead').textContent=lead;
+ ui('Text').textContent=text;
+ if(card.hintSvg)ui('Art').innerHTML=card.hintSvg;
+}
+function hint(retry=false){
+ if(!helped){C.log(card,'hint');helped=true;}
+ feedback(retry?'Спробуй ще.':'Перший крок',card.hint);
+ if(retry){needsReplace=true;showInput();ui('Call').textContent='Введи інше число або обери «Простіше».';}
+ drawTrack();
+}
+function resolve(show){
+ if(ended)return;
+ if(show)C.log(card,'explain');
+ ended=true;
+ buffer=String(card.answer);showInput();
+ feedback(show?'Ось як можна знайти відповідь.':'Вийшло!',card.why,'good');
+ ui('Call').textContent=show?'Відповідь':'Правильно!';
+ ui('Next').hidden=false;
+ for(const key of ['Keys','Check','Skip','Hint','Explain','Easy'])ui(key).hidden=true;
+ drawTrack();
+}
+function check(){
+ if(ended||!buffer||needsReplace)return;
+ const n=Number(buffer);
+ C.log(card,'answer',n);
+ if(n===card.answer)resolve(false);
+ else hint(true);
+}
+function menu(){
+ C.pause?.();
+ const host=ui('Choices');host.replaceChildren();
+ for(const level of [1,2,3,4]){
+   const head=document.createElement('h3');head.textContent='Рівень '+level;
+   const list=document.createElement('div');list.className='wlist';
+   for(const c of cards.filter(k=>k.level===level)){
+     const btn=document.createElement('button');
+     btn.className='wbtn';btn.dataset.s=C.status(c.id);btn.dataset.id=c.id;
+     if(c===card)btn.setAttribute('aria-current','true');
+     btn.textContent=c.id+'. '+c.title+(btn.dataset.s==='done'?' ✓':'');
+     btn.onclick=()=>{
+       ui('Map').close();
+       if(c===card&&!ended)return;
+       if(!ended)C.log(card,'skip');
+       present(c.id);
+     };
+     list.append(btn);
+   }
+   host.append(head,list);
+ }
+ ui('Map').showModal();
+}
+function rest(finish){
+ C.pause?.();
+ ui('RestTitle').textContent=finish?'На сьогодні вистачить!':'Час перепочити';
+ ui('RestText').textContent=finish?'Можна завершити або вибрати іншу задачу.':'Зупинимося тут. Можна повернутися, коли захочеш.';
+ ui('Continue').textContent=finish?'Назад':'Продовжити';
+ ui('Rest').showModal();
+}
+function next(mode){
+ if(!ended)C.log(card,mode==='easy'?'easy':'skip');
+ const id=C.next(card,mode);
+ if(!id||id===card.id){drawTrack();if(mode==='easy')menu();else rest(true);}
+ else present(id);
+}
+for(const key of ['1','2','3','4','5','6','7','8','9','clear','0','del']){
+ const b=document.createElement('button');
+ const special={clear:'С',del:'⌫'};
+ b.textContent=special[key]||key;
+ b.className='wbtn'+(special[key]?' wspecial':'');
+ b.dataset.key=key;
+ if(special[key])b.setAttribute('aria-label',key==='del'?'Стерти цифру':'Очистити');
+ b.onclick=()=>input(key); ui('Keys').append(b);
+}
+ui('Check').onclick=check;
+ui('Hint').onclick=()=>hint();
+ui('Explain').onclick=()=>resolve(true);
+ui('Easy').onclick=()=>next('easy');
+ui('Next').onclick=ui('Skip').onclick=()=>next('next');
+ui('Menu').onclick=menu;
+ui('Close').onclick=()=>ui('Map').close();
+ui('Pause').onclick=()=>{C.log(card,'pause');rest(false)};
+ui('Continue').onclick=()=>ui('Rest').close();
+ui('Pick').onclick=()=>{ui('Rest').close();menu()};
+ui('Report').onclick=()=>C.report();
+window.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]')||e.defaultPrevented||e.repeat)return;
+ if(e.ctrlKey&&e.altKey&&e.code==='KeyJ'){e.preventDefault();C.report();return;}
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+ if(/^[0-9]$/.test(e.key)){e.preventDefault();input(e.key);if(!ended)ui('Check').focus({preventScroll:true});}
+ if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();input(e.key==='Delete'?'clear':'del');}
+ if(e.key==='Enter'&&(!e.target.closest?.('button')||e.target.closest('#wKeys'))){
+   e.preventDefault();if(ended)next('next');else check();
+ }
+});
+present(C.next(null,'next')||1);
+})();
+</script>
+</body></html>

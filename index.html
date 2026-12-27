@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<!-- workshop-offline-v1 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Майстерня рамок</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c3d48;--teal:#08675e;--pale:#ecf6f3;--border:#c8d8d5;--paper:#fbfaf4;--font:"Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.35 var(--font)}
+button{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:46px;padding:9px 17px;background:#fff;border:1.5px solid var(--border);border-radius:14px;color:var(--ink);font:650 17px/1.18 var(--font);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #15609f;outline-offset:3px}
+button:active:not(:disabled){filter:brightness(.94)}
+button:disabled{opacity:.43;cursor:default}
+[hidden]{display:none!important}
+svg{display:block;pointer-events:none}
+.icon{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(1050px,96%);margin:0 auto;padding:15px 0 24px}
+header,.title,.row,.tools,.task,.result,.assist,.rackHead{display:flex;align-items:center;gap:12px}
+header,.task,.rackHead{justify-content:space-between}
+.title{font-size:clamp(19px,2.1vw,26px);font-weight:750;letter-spacing:-.6px}
+.logo{width:45px;height:45px;background:var(--teal);border-radius:15px;padding:6px}
+#finish,#reset{background:transparent}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;background:#e9eee9;border-radius:19px;margin:15px 0 17px}
+nav button{background:none;border:none;min-height:44px}
+nav button[aria-pressed=true]{background:#fff;box-shadow:0 1px 6px #172d331f;color:var(--teal)}
+nav .icon{width:28px;height:28px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.5px;line-height:1.2}
+.task{padding:0 3px 13px}
+#hint{border-color:#e3c58e;background:#fff3d8;color:#704619}
+#prompt{font-size:clamp(17px,2vw,21px);margin:4px 0 0;color:#44656c;font-weight:550}
+#bench{background-color:#e7f1eb;background-image:linear-gradient(#517f7910 1px,transparent 1px),linear-gradient(90deg,#517f7910 1px,transparent 1px);background-size:24px 24px;border:1px solid #bacfc6;border-radius:24px;overflow:hidden}
+#targets{display:flex;align-items:center;justify-content:space-evenly;gap:1.5%;padding:clamp(12px,2.4vh,24px) 2%}
+.mat{width:31%;max-width:min(295px,40vh);aspect-ratio:240/210;position:relative;border-radius:17px;background:#fffcf6;box-shadow:0 2px 0 #c5d7d0,0 5px 9px #00382110}
+.mat > svg{width:100%;height:100%}
+.mat.ready{box-shadow:0 0 0 3px #6da996,0 5px 9px #00382110}
+@media(prefers-reduced-motion:no-preference){
+ .slot.placed svg{animation:land .17s ease-out}
+ .ready .mark{animation:seal .22s ease-out}
+ @keyframes land{from{opacity:.45;transform:scale(1.045)}}
+ @keyframes seal{from{opacity:.2;transform:scale(.6)}}
+}
+.mark{display:none;position:absolute;top:6%;right:5%;width:14%;padding:2%;aspect-ratio:1;color:white;background:#107860;border-radius:100%}
+.mark svg{width:100%;height:100%}
+.ready .mark{display:block}
+.slot,.piece{position:absolute;background:transparent;padding:0;border:0;min-height:0;display:block;touch-action:none}
+.slot{width:81.5%;height:21%;transform:translate(-50%,-50%) rotate(var(--angle));border-radius:10px}
+.mat.pencil .slot{width:68%;height:19%}
+.slot svg,.piece svg{width:100%;height:100%;overflow:visible}
+.slot:not(.placed):before{content:"";position:absolute;left:4%;right:4%;top:29%;bottom:29%;border:2px dashed #6c8987;border-radius:40px;background:#e3f0eb}
+.slot.placed svg,.piece svg{filter:drop-shadow(0 2px 1px #66431340)}
+.slot.next:not(.placed):before,.slot.over:not(.placed):before{border-color:#116458;background:#a7e9cf;outline:3px solid #f1bf4c}
+.slot:disabled,.piece:disabled{opacity:1}
+.supply{padding:13px 20px 16px;background:#fffdf8;border-top:1px solid #bacfc6;display:grid;grid-template-columns:1fr auto;gap:20px}
+#lessonEnd{background:#fffdf8;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;border-top:1px solid #bacfc6}
+#reason{font-size:clamp(18px,2vw,23px);font-weight:650}
+#lessonEnd .row{gap:7px}
+#lessonEnd .row button{padding:11px 14px}
+h2{font-size:18px}
+#tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px;align-content:center;min-height:80px;padding-top:3px}
+.piece{position:relative;margin:0;width:100%;height:38px;border-radius:9px}
+.piece svg{height:38px}
+#reserve{border-left:1px solid var(--border);padding-left:19px;min-width:200px}
+#reserve .row{margin-top:10px;gap:7px}
+#take{background:#ffd98a;border-color:#d5a149;color:#563913}
+#give,#take{min-height:55px}
+#give{min-width:55px}
+#empty{grid-column:1/-1;font-size:17px;color:#537070}
+.result{justify-content:space-between;margin-top:14px}
+#message{font-size:clamp(18px,2vw,22px);font-weight:600}
+#message.good{color:var(--teal)}
+#message.help{color:#865309}
+.primary{background:var(--teal);color:white;border-color:var(--teal);font-size:20px;min-height:54px;padding:12px 25px}
+dialog{padding:30px;border:0;border-radius:24px;background:var(--paper);color:var(--ink);max-width:min(500px,92%);text-align:center;box-shadow:0 12px 48px #05243833}
+dialog::backdrop{background:#11353980}
+dialog h2{font-size:27px}
+dialog .row{flex-wrap:wrap;justify-content:center;margin-top:21px}
+#ghost{position:fixed;pointer-events:none;z-index:5;transform:translate(-50%,-50%) rotate(-12deg);width:155px;height:40px;filter:drop-shadow(0 4px 4px #66542e55)}
+.dragging{opacity:.26}
+body{user-select:none}
+@media(hover:hover){
+ button:not(.slot,.piece):not(:disabled):hover{box-shadow:0 0 0 2px #35807655}
+ .slot:not(.placed):hover:before{border-color:var(--teal);background:#c4ebd9}
+ .piece:hover{background:#ffecc1}
+}
+@media(max-height:730px) and (min-width:721px){
+ main{padding-top:7px}nav{margin:8px 0 10px}.task{padding-bottom:9px}.mat{max-width:35vh}
+ #targets{padding:12px 1%}.supply{padding-top:9px;padding-bottom:9px}.result{margin-top:9px}h1{font-size:26px}
+}
+@media(max-width:720px){
+ main{width:95%;padding-top:10px}.title{gap:6px}.logo{width:35px;height:35px;border-radius:11px}
+ nav{margin:10px 0;gap:2px;padding:4px}nav button{font-size:14px;flex-direction:column;padding:6px 0;gap:3px;border-radius:12px}
+ .tools{gap:5px}.tools button{padding:9px}.tools button span{display:none}
+ .task{gap:4px;padding-bottom:9px}h1{font-size:22px}#hint{padding:9px;flex-shrink:0}#hint span{display:none}
+ #bench{border-radius:17px}.mat{max-width:240px;border-radius:9px;width:32%}.mat:only-child{width:58%}
+ .mat .slot{height:30%}.mat.pencil .slot{height:24%}.slot:not(.placed):before{border-width:1.6px}
+ .supply{grid-template-columns:1fr;gap:4px;padding:9px 12px 13px}#tray{min-height:84px;gap:2px 6px;grid-template-columns:repeat(3,1fr)}
+#lessonEnd{flex-direction:column;padding:14px 5px;text-align:center}
+#lessonEnd .row{flex-wrap:wrap;justify-content:center}
+#lessonEnd .row button{padding:8px 10px;font-size:16px}
+#give span{display:none}
+ #reserve{padding:8px 0 0;border:0;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+ #reserve .row{margin:0}#give,#take{min-height:46px;padding:9px 12px}#give{min-width:46px}
+ .result{align-items:stretch;flex-direction:column;gap:9px;margin-top:10px}.result button{width:100%}
+ .piece,.piece svg{height:31px}
+}
+@media(max-width:380px){.title{font-size:17px}.tools button{min-height:40px;padding:6px}.tools .icon{width:20px}.logo{width:30px;height:30px}.supply{padding:7px}#reserve h2{font-size:16px}nav button{font-size:13px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<linearGradient id="oak" x2="0" y2="1"><stop stop-color="#fff0bf"/><stop offset=".28" stop-color="#f8c579"/><stop offset=".8" stop-color="#e9a75a"/><stop offset="1" stop-color="#cf883f"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8ed3e8"/><stop offset="1" stop-color="#fff9c3"/></linearGradient>
+<symbol id="stick" viewBox="0 0 200 26">
+<rect x="2" y="2" width="196" height="23" rx="11" fill="#b47432"/>
+<rect x="2" y="1" width="196" height="21" rx="10" fill="url(#oak)" stroke="#ac6930" stroke-width="1.5"/>
+<path d="M12 8Q34 5 70 9T145 9L184 7M6 14Q27 12 43 15T88 15M107 14Q120 16 138 15T190 14" stroke="#b67634" fill="none" opacity=".5" stroke-linecap="round"/>
+<path d="M19 4H181" stroke="#ffe3a5" stroke-linecap="round" stroke-width="2"/>
+</symbol>
+<symbol id="pen" viewBox="0 0 200 26">
+<path d="M3 13L33 3H186V23H33Z" fill="#fbd190" stroke="#805031" stroke-width="1.6"/>
+<path d="M2 13L14 9V17Z" fill="#243645"/><path d="M33 3H173V23H33L37 17L33 13L37 8Z" fill="#e46b3a"/>
+<path d="M36 7H173" stroke="#ffac69" stroke-width="6"/><path d="M36 20H173" stroke="#b34728" stroke-width="4"/>
+<rect x="169" y="3" width="14" height="20" fill="#9ab9bb"/><path d="M182 3H192Q198 3 198 10V16Q198 23 192 23H182" fill="#f39692"/>
+</symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="tri" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/></symbol>
+<symbol id="pencils" viewBox="0 0 24 24"><path d="M4 21V7l3-5 3 5v14zm10 0V7l3-5 3 5v14zM4 8h6m4 0h6M4 17h6m4 0h6"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><path d="M2 19 9 6l7 13ZM12 7l2-3 8 15h-3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M3 12h18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+<symbol id="lamp" viewBox="0 0 24 24"><path d="M9 17h6c0-4 4-4 4-9a7 7 0 0 0-14 0c0 5 4 5 4 9zM10 21h4"/></symbol>
+</defs>
+</svg>
+<main>
+<header>
+<div class="title"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 16 5l12 21" stroke="#ffe0a0" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 26h24" stroke="white" stroke-width="4.5" stroke-linecap="round"/></svg>Майстерня рамок</div>
+<div class="tools"><button id="reset" aria-label="Почати спочатку"><svg class="icon"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg><span>Спочатку</span></button>
+<button id="finish" aria-label="Завершити заняття"><svg class="icon"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg><span>Завершити</span></button></div>
+</header>
+<nav aria-label="Обери завдання">
+<button data-mode="easy"><svg class="icon"><use href="#tri"/></svg>Простіше</button>
+<button data-mode="frames"><svg class="icon"><use href="#more"/></svg>Рамки</button>
+<button data-mode="extra"><svg class="icon"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Залишок</button>
+<button data-mode="pencils"><svg class="icon"><use href="#pencils"/></svg>Олівці</button>
+</nav>
+<section class="task">
+<div><h1 id="question"></h1><p id="prompt"></p></div>
+<button id="hint" aria-label="Підказка"><svg class="icon"><use href="#lamp"/></svg><span>Підказка</span></button>
+</section>
+<div id="bench">
+<div id="targets"></div>
+<div class="supply" id="materials">
+<div><div class="rackHead"><h2 id="onTable">На столі</h2></div><div id="tray"></div></div>
+<div id="reserve"><h2>Запас</h2><div class="row">
+<button id="give" aria-label="Повернути в запас" title="Повернути в запас"><svg class="icon"><use href="#minus"/></svg><span>Повернути</span></button>
+<button id="take"><svg class="icon"><use href="#plus"/></svg>Взяти</button>
+</div></div></div>
+<div id="lessonEnd" hidden>
+  <p id="reason"></p>
+  <div class="row">
+    <button id="repeatTask">Ще раз</button>
+    <button id="otherTask">Інакше</button>
+    <button id="enough">Досить</button>
+  </div>
+</div>
+</div>
+<div class="result"><p id="message" role="status" aria-live="polite"></p>
+<button id="check" class="primary"><svg class="icon"><use href="#ok"/></svg>Перевірити</button>
+<button id="next" class="primary" hidden>Далі<svg class="icon"><use href="#arrow"/></svg></button></div>
+</main>
+<dialog id="stop"><h2>На сьогодні досить?</h2><div class="row"><button id="resume">Продовжити</button><button class="primary" id="end">Завершити</button></div></dialog>
+<dialog id="bye"><h2>На сьогодні все</h2><div class="row"><button id="again">Повернутися</button></div></dialog>
+<script data-workshop>
+// Журнал змістовних подій. Жодних глобальних слухачів кліків, введення або руху.
+// Вкладка пише лише власні невеликі блоки. Спільного перезаписуваного списку немає.
+(function (host, build) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = build;
+  else if (!host.MathActivity) host.MathActivity = build(host);
+})(typeof window !== 'undefined' ? window : null, function createActivity(win, now) {
+  'use strict';
+  now = now || Date.now;
+  const doc = win.document;
+  // Переносна майстерня експортує тільки власний журнал навіть за спільного file://.
+  const prefix = doc.currentScript?.hasAttribute?.('data-workshop') ? 'math.workshop.v1.' : 'math.activity.v1.';
+  const work = ['action', 'attempt', 'complete'];
+  const views = ['open', 'reload', 'return'];
+  const tools = ['home', 'topics', 'division', 'watering', 'circle', 'board', 'frames'];
+  const marks = ['unknown', 'self', 'scheduled'];
+  const ratings = ['clear', 'partly', 'unclear'];
+  const idPattern = /^[A-Za-z0-9_:.+\/-]{1,96}$/;
+  const docId = win.crypto?.randomUUID?.() ||
+    now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  const pending = new Map(), completed = new Set();
+  const pairLimit = 60000, breakLimit = 15 * 60000;
+  // Орієнтовна сума в байтах UTF-16. Залишаємо місце для основних журналів.
+  const ownLimit = 1536 * 1024, sharedLimit = 4 * 1024 * 1024;
+  let sizes, paused = false;
+  let tool, visible = false, visitId, visitIndex = 0, stamp, anchor;
+  let block, blockIndex = 0, unavailable = false, corrupt = false, overflow = false;
+
+  function local(ms, offset) {
+    const iso = new Date(ms - offset * 60000).toISOString();
+    return { day: iso.slice(0, 10), time: iso.slice(11, 19) };
+  }
+  function clock() {
+    const ms = now(), offset = new Date(ms).getTimezoneOffset();
+    return { ms, offset, day: local(ms, offset).day };
+  }
+  function status() {
+    const warning = [
+      overflow && 'Буфер заповнено. Частина нових замірів не записана.',
+      paused ? 'Межа замірів. Нові дані лише в цій вкладці. Збережіть копію до закриття сторінки.'
+        : (unavailable || pending.size) ? 'Сховище недоступне або переповнене. Збережіть копію до закриття сторінки.'
+        : sizes && (sizes.own > ownLimit * 0.8 || sizes.total > sharedLimit * 0.9) &&
+          'Мало місця для замірів. Збережіть копію історії.',
+      corrupt && 'Є пошкоджені записи. Огляд може бути неповним.'
+    ].filter(Boolean).join(' ');
+    return { warning, pending: pending.size };
+  }
+  function notify() {
+    // Збій показу попередження не має завадити тренажеру.
+    try {
+      const warning = status().warning;
+      let el = doc.getElementById('math-activity-warning');
+      if (warning && !el && doc.body) {
+        el = doc.createElement('p');
+        el.id = 'math-activity-warning';
+        el.setAttribute('role', 'status');
+        doc.body.prepend(el);
+      }
+      if (el) { el.hidden = !warning; el.textContent = warning; }
+    } catch (_) {}
+    try { win.dispatchEvent(new win.Event('math-activity-change')); } catch (_) {}
+  }
+  function measure(storage) {
+    const result = { own: 0, total: 0 };
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (!key) continue;
+      const bytes = 2 * (key.length + (storage.getItem(key) || '').length);
+      if (key.startsWith(prefix)) result.own += bytes;
+      result.total += bytes;
+    }
+    return result;
+  }
+  // Буфер невдалих записів доступний для експорту поточної сторінки.
+  function flush() {
+    try {
+      const storage = win.localStorage;
+      if (!sizes) sizes = measure(storage);
+      paused = false;
+      for (const [key, value] of pending) {
+        const old = storage.getItem(key);
+        const growth = 2 * (old === null ? key.length + value.length : value.length - old.length);
+        if (growth > 0 && (sizes.own + growth > ownLimit || sizes.total + growth > sharedLimit)) {
+          paused = true;
+          return;
+        }
+        storage.setItem(key, value);
+        sizes.total += growth;
+        sizes.own += growth;
+        pending.delete(key);
+      }
+      unavailable = false;
+    } catch (_) { unavailable = true; sizes = null; }
+  }
+  function save(key, value) {
+    if (pending.size >= 128 && !pending.has(key)) flush();
+    if (pending.size >= 128 && !pending.has(key)) {
+      overflow = true;
+      notify();
+      return false;
+    }
+    pending.set(key, JSON.stringify(value));
+    flush();
+    notify();
+    return !pending.has(key);
+  }
+  function task(taskId, details) {
+    const runId = details.runId ?? 0;
+    if (![taskId, runId].every(x => ['string', 'number'].includes(typeof x) && idPattern.test(x))) return null;
+    const label = typeof details.label === 'string' ? details.label.slice(0, 120) : '';
+    return [String(taskId), String(runId), label];
+  }
+  function newVisit() {
+    visitId = docId + ':' + (++visitIndex);
+    block = null;
+    anchor = null;
+  }
+  function append(t, type, info, correct = null, activeMs = 0, rating = null) {
+    if (!block || block.rows.length >= 64) {
+      sizes = null;
+      blockIndex++;
+      block = { tool, visitId, tasks: [], rows: [] };
+    }
+    let index = -1;
+    if (info) {
+      index = block.tasks.findIndex(row => row.every((v, i) => v === info[i]));
+      if (index < 0) index = block.tasks.push(info) - 1;
+    }
+    const row = [t.ms, t.offset, type, index, correct, activeMs];
+    if (rating) row.push(rating);
+    block.rows.push(row);
+    stamp = t;
+    return save(prefix + 'b.' + docId + '.' + blockIndex, block);
+  }
+  function resetTime() { anchor = null; }
+  function hide() { visible = false; resetTime(); }
+  function show() {
+    if (visible || doc.hidden || doc.visibilityState === 'hidden') return;
+    visible = true;
+    let type = 'return';
+    if (!visitIndex) {
+      let nav;
+      try { nav = win.performance?.getEntriesByType?.('navigation')?.[0]?.type; } catch (_) {}
+      type = nav === 'reload' ? 'reload' : nav === 'back_forward' ? 'return' : 'open';
+    }
+    newVisit();
+    append(clock(), type);
+  }
+  function init(name) {
+    if (tool || !tools.includes(name)) return false;
+    tool = name;
+    doc.addEventListener('visibilitychange', () => doc.hidden || doc.visibilityState === 'hidden' ? hide() : show());
+    win.addEventListener('pagehide', hide);
+    win.addEventListener('pageshow', show);
+    win.addEventListener('blur', resetTime);
+    win.addEventListener('focus', resetTime);
+    win.addEventListener('storage', event => {
+      sizes = null;
+      if (!event.key || event.key.startsWith(prefix)) notify();
+    });
+    show();
+    return true;
+  }
+  function keyOf(info) { return info[0] + '|' + info[1]; }
+  function canTime() { return typeof doc.hasFocus !== 'function' || doc.hasFocus(); }
+  // Перехід до вправи нічого не записує. Лише наступна дія дасть оцінку.
+  function begin(taskId, details = {}) {
+    const info = task(taskId, details);
+    anchor = null;
+    if (!visible || !info || !canTime()) return false;
+    anchor = { ...clock(), key: keyOf(info) };
+    return true;
+  }
+  function record(type, taskId, details = {}) {
+    const reflection = type === 'reflection' && ratings.includes(details.rating);
+    if (!visible || doc.hidden || (!work.includes(type) && !reflection)) return false;
+    const info = task(taskId, details);
+    if (!info) return false;
+    const key = keyOf(info);
+    if (type === 'complete') {
+      if (completed.has(key)) return false;
+      completed.add(key);
+    }
+    const t = clock();
+    // Після ночі без зміни видимості робота починає окремий візит.
+    // Явний вибір вправи після паузи може дати початок першому проміжку.
+    const previous = anchor;
+    if (stamp.day !== t.day || t.ms < stamp.ms || t.ms - stamp.ms > breakLimit) newVisit();
+    if (reflection) {
+      resetTime();
+      return append(t, type, info, null, 0, details.rating);
+    }
+    const focused = canTime();
+    const elapsed = previous && focused && previous.day === t.day && previous.key === key
+      ? t.ms - previous.ms : 0;
+    const activeMs = elapsed > 0 && elapsed <= pairLimit ? elapsed : 0;
+    anchor = focused && type !== 'complete' ? { ...t, key } : null;
+    const correct = type !== 'action' && typeof details.correct === 'boolean' ? details.correct : null;
+    return append(t, type, info, correct, activeMs);
+  }
+  function setInitiative(id, value) {
+    if (!idPattern.test(id) || !marks.includes(value) || !read().some(row => row.visitId === id)) return false;
+    return save(prefix + 'i.' + id, value);
+  }
+  function decode(key, data, events) {
+    if (!tools.includes(data.tool) || !idPattern.test(data.visitId) ||
+        !Array.isArray(data.rows) || !Array.isArray(data.tasks)) throw Error();
+    data.rows.forEach(([ms, offset, type, index, correct, activeMs, rating = null], i) => {
+      const action = work.includes(type) || type === 'reflection';
+      const info = data.tasks[index];
+      if (!Number.isSafeInteger(ms) || !Number.isInteger(offset) || Math.abs(offset) > 1440 ||
+          (type === 'reflection' ? !ratings.includes(rating) || activeMs !== 0 || correct !== null : rating !== null) ||
+          !Number.isInteger(index) || ![true, false, null].includes(correct) ||
+          !Number.isInteger(activeMs) || activeMs < 0 || activeMs > pairLimit ||
+          (action ? !Array.isArray(info) || !idPattern.test(info[0]) || !idPattern.test(info[1]) ||
+                     typeof info[2] !== 'string' || info[2].length > 120
+                  : !views.includes(type) || index !== -1 || activeMs !== 0)) throw Error();
+      events.push({
+        id: key.slice(prefix.length) + '.' + i, at: new Date(ms).toISOString(), ...local(ms, offset),
+        tool: data.tool, visitId: data.visitId, type, taskId: action ? info[0] : null,
+        runId: action ? info[1] : null, label: action ? info[2] : '', correct, activeMs, rating
+      });
+    });
+  }
+  function read() {
+    const events = [], initiatives = new Map(), raw = new Map();
+    if (pending.size) flush();
+    try {
+      const storage = win.localStorage;
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key?.startsWith(prefix)) raw.set(key, storage.getItem(key));
+      }
+      if (!pending.size) unavailable = false;
+    } catch (_) { unavailable = true; }
+    for (const [key, value] of pending) raw.set(key, value);
+    corrupt = false;
+    for (const [key, value] of raw) {
+      try {
+        const data = JSON.parse(value);
+        if (key.startsWith(prefix + 'i.') && marks.includes(data)) initiatives.set(key.slice(prefix.length + 2), data);
+        else if (key.startsWith(prefix + 'b.')) decode(key, data, events);
+        else corrupt = true;
+      } catch (_) { corrupt = true; }
+    }
+    for (const row of events) row.initiative = initiatives.get(row.visitId) || 'unknown';
+    return events.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id, 'en', {numeric: true}));
+  }
+  function summary(events) {
+    const days = new Map(), seen = new Set();
+    for (const row of events) {
+      if (seen.has(row.id)) continue;
+      seen.add(row.id);
+      if (!days.has(row.day)) days.set(row.day, {
+        day: row.day, opens: 0, reloads: 0, returns: 0,
+        actions: 0, attempts: 0, correctAttempts: 0, completions: 0, correctCompletions: 0,
+        firstWork: null, lastWork: null, activeMs: 0
+      });
+      const d = days.get(row.day);
+      if (views.includes(row.type)) { d[row.type + 's']++; continue; }
+      if (!work.includes(row.type)) continue;
+      if (row.type === 'action') d.actions++;
+      if (row.type === 'attempt') { d.attempts++; if (row.correct) d.correctAttempts++; }
+      if (row.type === 'complete') { d.completions++; if (row.correct) d.correctCompletions++; }
+      if (!d.firstWork || row.time < d.firstWork) d.firstWork = row.time;
+      if (!d.lastWork || row.time > d.lastWork) d.lastWork = row.time;
+      d.activeMs += row.activeMs;
+    }
+    return Array.from(days.values()).sort((a, b) => b.day.localeCompare(a.day));
+  }
+  return { init, begin, pause: resetTime, record, read, summary, setInitiative, status };
+});
+
+</script>
+<script type="text/plain" id="workshop-view-style">
+:host { all: initial; color-scheme: light; }
+* { box-sizing: border-box; }
+main,dialog {
+  --ink:#15334b;
+  --line:#d8e2e8;
+  font: 16px/1.45 "Segoe UI", sans-serif;
+  color:var(--ink);
+  background:#f1f5f8;
+  border:0;
+  padding:0;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+main { min-height:100vh; }
+dialog { width:min(980px,96vw); max-width:100%; max-height:94dvh; border-radius:18px; overscroll-behavior:contain; }
+dialog::backdrop { background:#0d2737a8; }
+.shell { max-width:960px; margin:auto; padding:clamp(14px,4vw,40px); }
+header,.row,.filters,.visit { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+.row { justify-content:flex-start; margin:20px 0 10px; }
+h1,h2,p { margin:0; }
+h1 { font-size:clamp(24px,4vw,33px); line-height:1.18; letter-spacing:-.6px; }
+h2 { font-size:19px; }
+small,label,p,.notice,.warn,details { display:block; font-size:14px; color:#486174; }
+.eyebrow { color:#096858; font-weight:bold; font-size:12px; letter-spacing:1.5px; margin-bottom:6px; }
+button,select {
+  font:600 15px/1.35 "Segoe UI",sans-serif; padding:8px 12px;
+  border:1px solid #b7c9d4; color:var(--ink); background:white;
+  border-radius:9px; min-height:40px; max-width:100%; cursor:pointer;
+}
+select { display:block; }
+.primary { background:#096858; color:white; border-color:#096858; }
+button:hover:not(:disabled) { background:#dceeea; color:#174137; }
+button:disabled { cursor:default; opacity:.6; }
+:focus-visible { outline:3px solid #1870ac; outline-offset:3px; }
+.notice:not(:empty),.warn:not(:empty),.note { margin-top:12px; padding:12px; border-radius:8px; background:#fff3d6; color:#704617; }
+.filters { margin:24px 0 12px; }
+.cards { display:grid; gap:8px; grid-template-columns:repeat(4,1fr); }
+.cards>div { border:1px solid var(--line); background:white; padding:14px; border-radius:12px; }
+.cards>div:first-child { background:#d8f0e8; border-color:#bdded2; }
+.cards strong { font-size:21px; font-variant-numeric:tabular-nums; }
+.total { white-space:pre-wrap; padding:8px 3px; }
+article,.empty { padding:16px; background:white; border:1px solid var(--line); border-radius:14px; margin:10px 0; }
+.task { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(108px,0.6fr); gap:12px;
+  align-items:start; padding:14px 0 0; border-top:1px solid var(--line); margin-top:14px; }
+.success { color:#116854; }
+summary { color:#155590; cursor:pointer; }
+.explain { margin-top:26px; }
+.explain p { margin-top:8px; }
+[hidden] { display:none !important; }
+@media (max-width:650px) {
+  .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cards>div { padding:10px; }
+  .cards strong { font-size:18px; }
+  .task { grid-template-columns:1fr; gap:6px; }
+  .task>div:last-child { display:flex; gap:10px; flex-wrap:wrap; }
+}
+
+</script>
+<script data-workshop>
+// Огляд лише за викликом. Файли читаються окремо від сховища сторінки.
+(function () {
+  'use strict';
+  const tools = {
+    home: 'Головна', topics: 'Теми', circle: 'Коло', watering: 'Полив вазонів',
+    division: 'Ділення кубиками', board: 'Дошка', frames: 'Майстерня рамок'
+  };
+  const visits = {open: 'Відкриття', reload: 'Оновлення', return: 'Повернення'};
+  const marks = {unknown: 'Невідомо', self: 'Сам почав', scheduled: 'За домовленістю'};
+  const ratings = {clear: 'Зрозуміло', partly: 'Не зовсім', unclear: 'Поки незрозуміло'};
+  const isWork = e => ['action', 'attempt', 'complete'].includes(e.type);
+  const allowed = (list, key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(list, key);
+  const code = value => typeof value === 'string' && /^[A-Za-z0-9_:.+\/-]{1,96}$/.test(value);
+  const format = 'math.activity.export.v1';
+  const maxBytes = 32 * 1024 * 1024;
+  const message = 'Формат або вміст копії не розпізнано. Виберіть JSON, збережений через цей огляд.';
+  function iso(s) {
+    return typeof s === 'string' && Number.isFinite(Date.parse(s)) && new Date(s).toISOString() === s;
+  }
+  // Дозволені поля, значення та зв'язки такі ж, як у MathActivity.read().
+  function validate(row) {
+    if (!row || typeof row !== 'object') throw Error(message);
+    const {id, at, day, time, tool, visitId, type, taskId, runId, label, correct, activeMs, rating, initiative} = row;
+    const work = isWork(row), note = type === 'reflection';
+    const local = day + 'T' + time + '.000Z';
+    if (typeof day !== 'string' || typeof time !== 'string' ||
+        !/^\d{4}-\d\d-\d\d$/.test(day) || !/^\d\d:\d\d:\d\d$/.test(time) ||
+        !code(id) || !code(visitId) || !iso(at) || !iso(local) ||
+        Math.abs(Date.parse(local) - Date.parse(at)) > 86401000 ||
+        !allowed(tools, tool) || !allowed(marks, initiative) ||
+        (!work && !note && !allowed(visits, type)) ||
+        ![null, true, false].includes(correct) ||
+        (correct !== null && type !== 'attempt' && type !== 'complete') ||
+        !Number.isInteger(activeMs) || activeMs < 0 || activeMs > 60000 || (!work && activeMs !== 0) ||
+        (note ? !allowed(ratings, rating) : rating !== null) ||
+        (work || note ? !code(taskId) || !code(runId) || typeof label !== 'string' || label.length > 120
+                      : taskId !== null || runId !== null || label !== '')) throw Error(message);
+    return {id, at, day, time, tool, visitId, type, taskId, runId, label, correct, activeMs, rating, initiative};
+  }
+  function merge(copies) {
+    const events = new Map(), visitsById = new Map();
+    let conflicts = false;
+    for (const copy of copies) {
+      if (copy?.format !== format || !iso(copy.savedAt) || !Array.isArray(copy.events)) throw Error(message);
+      for (const row of copy.events) {
+        const e = validate(row), prior = events.get(e.id), visit = visitsById.get(e.visitId);
+        if (prior && JSON.stringify({...prior, initiative: e.initiative}) !== JSON.stringify(e))
+          throw Error('Різні події мають однаковий номер. Відкрийте копії окремо.');
+        if (visit && (visit.tool !== e.tool || visit.day !== e.day)) throw Error(message);
+        if (visit && visit.initiative !== e.initiative) {
+          // Не приписувати учневі ініціативу за суперечливими файлами.
+          conflicts = true;
+          visit.initiative = 'unknown';
+        } else if (!visit) visitsById.set(e.visitId, {...e});
+        events.set(e.id, e);
+      }
+    }
+    const rows = Array.from(events.values());
+    for (const e of rows) e.initiative = visitsById.get(e.visitId).initiative;
+    rows.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id, 'en', {numeric: true}));
+    return {rows, conflicts};
+  }
+  function group(rows, key) {
+    const groups = new Map();
+    for (const row of rows) {
+      const id = key(row);
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(row);
+    }
+    return Array.from(groups.values());
+  }
+  function duration(ms) {
+    if (!ms) return 'Невідомо';
+    if (ms < 1000) return 'Менше 1 с';
+    const seconds = Math.round(ms / 1000), minutes = Math.floor(seconds / 60);
+    return (minutes ? minutes + ' хв ' : '') + seconds % 60 + ' с';
+  }
+  function tasks(rows) {
+    return group(rows.filter(isWork), e => e.taskId + '|' + e.runId).map(list => {
+      const last = list[list.length - 1], complete = list.find(e => e.type === 'complete');
+      return {
+        label: (complete || last).label || last.taskId, start: list[0].time, end: last.time,
+        attempts: list.filter(e => e.type === 'attempt'), complete, count: list.filter(e => e.type === 'action').length,
+        active: list.reduce((sum, e) => sum + e.activeMs, 0)
+      };
+    });
+  }
+  if (typeof module === 'object' && module.exports) {
+    module.exports = {merge, format, duration, tasks};
+    return;
+  }
+  const api = window.MathActivity, script = document.currentScript;
+  if (!api || !script) return;
+  const standalone = script.hasAttribute('data-page');
+  const workshop = script.hasAttribute('data-workshop');
+  const prefix = workshop ? 'math.workshop.v1.' : 'math.activity.v1.';
+  const css = workshop ? '' : new URL('activity-view.css', script.src).href;
+  const dayName = date => new Intl.DateTimeFormat('uk-UA', {
+    weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
+  }).format(new Date(date + 'T12:00:00'));
+  function el(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function button(text, action, cls) {
+    const b = el('button', text, cls);
+    b.type = 'button';
+    b.addEventListener('click', action);
+    return b;
+  }
+  function select(name, choices, change) {
+    const s = el('select');
+    s.setAttribute('aria-label', name);
+    for (const [key, label] of Object.entries(choices))
+      s.append(new Option(label, key));
+    s.addEventListener('change', () => change(s.value));
+    return s;
+  }
+  function displayTask(task, tool) {
+    const box = el('section', null, 'task');
+    const info = el('div');
+    info.append(el('strong', task.label), el('small', task.start + (task.start === task.end ? '' : ' – ' + task.end)));
+    const result = el('div');
+    const verdict = task.complete?.correct;
+    const label = verdict === true ? 'Правильно' : verdict === false ? 'З помилкою' :
+      task.complete ? 'Завершено без оцінки' : task.attempts.length ? 'Не завершено' :
+      tool === 'division' || tool === 'watering' ? 'Без підтвердження завершення' : 'Без оцінки';
+    result.append(el('strong', label, verdict === true ? 'success' : ''));
+    if (task.count) result.append(el('small', 'Дій · ' + task.count));
+    if (task.attempts.length) {
+      const details = el('details');
+      const succeeded = task.attempts.filter(e => e.correct).length;
+      details.append(el('summary', 'Спроб · ' + task.attempts.length + '   /   правильних · ' + succeeded));
+      for (const e of task.attempts) details.append(el('small', e.time + ' · ' +
+        (e.correct == null ? 'Без оцінки' : e.correct ? 'Правильно' : 'З помилкою')));
+      result.append(details);
+    }
+    const time = el('div');
+    time.append(el('small', 'Активний час'), el('strong', duration(task.active)));
+    box.append(info, result, time);
+    return box;
+  }
+  function mount() {
+    const host = el('div');
+    host.id = 'math-activity-view';
+    const root = host.attachShadow({mode: 'open'});
+    const link = el(workshop ? 'style' : 'link');
+    if (workshop) link.textContent = document.getElementById('workshop-view-style').textContent;
+    else {
+      link.rel = 'stylesheet';
+      link.href = css;
+    }
+    const panel = el(standalone ? 'main' : 'dialog');
+    panel.setAttribute('aria-label', 'Активність у тренажерах');
+    const shell = el('div', null, 'shell');
+    panel.append(shell);
+    root.append(link, panel);
+    document.body.append(host);
+    let source = null, dirty = false, rows = [];
+    const notice = el('div', '', 'notice');
+    notice.setAttribute('role', 'status');
+    const origin = el('p'), warning = el('div', '', 'warn');
+    const header = el('header'), title = el('div');
+    title.append(el('small', 'ОГЛЯД ДЛЯ ВЧИТЕЛЯ', 'eyebrow'), el('h1', 'Активність у тренажерах'));
+    header.append(title);
+    const actions = el('div', null, 'row');
+    const picker = el('input');
+    picker.type = 'file';
+    picker.multiple = true;
+    picker.accept = '.json,application/json';
+    picker.hidden = true;
+    const local = button('Показати місцеві записи', () => {
+      if (dirty && !confirm('Повернутися до місцевих записів без збереження змін у копії?')) return;
+      source = null;
+      dirty = false;
+      notice.textContent = '';
+      filter.value = 'all';
+      update(true);
+    });
+    const save = button('Зберегти копію JSON', () => {
+      try {
+        const events = source || api.read();
+        const savedAt = new Date().toISOString();
+        const blob = new Blob([JSON.stringify({format, savedAt, events})], {type: 'application/json'});
+        if (blob.size > maxBytes) throw Error('Копія завелика. Відкрийте менше файлів одночасно.');
+        const url = URL.createObjectURL(blob), a = el('a');
+        a.href = url;
+        a.download = 'activity-' + savedAt.replace(/[:.]/g, '-') + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        dirty = false;
+        notice.textContent = 'Створено копію всіх доступних днів. Перевірте збереження у завантаженнях браузера.';
+      } catch (error) { notice.textContent = error.message; }
+    }, 'primary');
+    actions.append(save, button('Відкрити копії', () => picker.click()), local, picker);
+    picker.addEventListener('change', async () => {
+      const files = Array.from(picker.files);
+      picker.value = '';
+      if (!files.length || (dirty && !confirm('Відкрити інші файли без збереження змін у копії?'))) return;
+      try {
+        if (files.reduce((sum, f) => sum + f.size, 0) > maxBytes)
+          throw Error('Оберіть файли розміром до 32 МБ разом.');
+        const data = merge(await Promise.all(files.map(async f => JSON.parse(await f.text()))));
+        source = data.rows;
+        dirty = false;
+        notice.textContent = data.conflicts ? 'Виявлено різні позначки початку. Для таких візитів встановлено «Невідомо».' : '';
+        filter.value = 'all';
+        update(true);
+      } catch (error) {
+        notice.textContent = error instanceof SyntaxError ? message : error.message;
+      }
+    });
+    const filter = select('Відбір за ініціативою', {all: 'Усі візити', ...marks}, () => update(true));
+    const days = select('День роботи', {}, () => update(false));
+    const filters = el('section', null, 'filters');
+    filters.append(days, filter);
+    const cards = el('div', null, 'cards'), records = el('div');
+    const help = el('details', null, 'explain');
+    help.append(el('summary', 'Як читати цей огляд'),
+      el('p', 'Вказано місцевий час пристрою. Відкриття кожної сторінки, оновлення і повернення до вкладки видно окремо. Після зміни дня або перерви понад 15 хв може бути робота без нового відкриття.'),
+      el('p', 'Позначайте «Сам почав» лише за прямим підтвердженням. Браузер не визначає, хто саме працював. Фільтр відбирає візити та їхні підсумки.'),
+      el('p', 'Активний час приблизний. Враховано проміжки до 60 с між діями в одній вправі, іноді й від вибору до першої дії. Втрата фокусу перериває відлік. Без виміряних проміжків час невідомий.'),
+      el('p', 'JSON містить усі доступні записи незалежно від фільтра. Через відкриття з диска браузер може відокремлювати сторінки. Тоді збережіть копію в кожному тренажері через Ctrl+Alt+J і відкрийте файли разом.'));
+    shell.append(header, actions, origin, notice, warning, filters, cards, records, help);
+    function displayVisit(list) {
+      const e = list[0], card = el('article'), head = el('div', null, 'visit'), info = el('div');
+      info.append(el('h2', tools[e.tool]), el('small', (visits[e.type] || 'Без нового відкриття') + ' · ' + e.time));
+      const first = list.find(isWork);
+      info.append(el('small', first ? 'Перша дія · ' + first.time : 'Без дій у завданнях'));
+      const change = select('Ініціатива · ' + e.time, marks, value => {
+        if (source) {
+          for (const row of list) row.initiative = value;
+          dirty = true;
+          notice.textContent = 'Позначку змінено лише у відкритій копії. Збережіть новий JSON до виходу.';
+        } else {
+          notice.textContent = api.setInitiative(e.visitId, value) ? 'Позначку збережено на цьому пристрої.' :
+            'Позначку не вдалося зберегти на пристрої. Перевірте запис і збережіть копію.';
+        }
+        update(false);
+      });
+      change.value = e.initiative;
+      const label = el('label', 'Ініціатива');
+      label.append(change);
+      head.append(info, label);
+      card.append(head);
+      for (const t of tasks(list)) card.append(displayTask(t, e.tool));
+      for (const item of list.filter(x => x.type === 'reflection'))
+        card.append(el('p', item.time + ' · Позначка дорослого · ' + item.label + ' · ' + ratings[item.rating], 'note'));
+      return card;
+    }
+    function update(latest) {
+      const shown = records.querySelectorAll('article').length;
+      rows = source || api.read();
+      warning.textContent = source ? '' : api.status().warning;
+      origin.textContent = source ? 'Відкрито копії окремо від місцевих записів. Зміни можна зберегти у новий файл.' :
+        'Записи цього браузера. Автоматичного обміну з іншими пристроями немає.';
+      local.hidden = !source;
+      save.disabled = !rows.length;
+      const filtered = rows.filter(e => filter.value === 'all' || filter.value === e.initiative);
+      const sums = api.summary(filtered);
+      const value = latest ? '' : days.value;
+      days.replaceChildren();
+      for (const d of sums) days.append(new Option(dayName(d.day), d.day));
+      if (sums.some(d => d.day === value)) days.value = value;
+      days.hidden = !sums.length;
+      cards.replaceChildren();
+      records.replaceChildren();
+      if (!sums.length) {
+        records.append(el('p', !rows.length ?
+          'Записів тут ще немає. Відкрийте копії або на сторінці тренажера натисніть Ctrl+Alt+J.' :
+          'Візитів із такою позначкою ще немає. Виберіть «Усі візити».', 'empty'));
+        return;
+      }
+      const d = sums.find(x => x.day === days.value);
+      for (const [text, amount] of [
+        ['Перша дія', d.firstWork || 'Без дій'], ['Активний час ≈', d.firstWork ? duration(d.activeMs) : '—'],
+        ['Спроби', d.attempts], ['Завершено', d.completions]
+      ]) {
+        const metric = el('div');
+        metric.append(el('small', text), el('strong', String(amount)));
+        cards.append(metric);
+      }
+      records.append(el('p', 'Відкриття сторінок · ' + d.opens + '     Оновлення · ' + d.reloads +
+        '     Повернення · ' + d.returns, 'total'));
+      const groups = group(filtered.filter(e => e.day === d.day), e => e.visitId);
+      let offset = 0;
+      const more = button('Показати наступні візити', append);
+      function append() {
+        const count = offset === 0 && !latest ? Math.max(shown, 40) : 40;
+        for (const list of groups.slice(offset, offset + count)) records.append(displayVisit(list));
+        offset += count;
+        if (offset < groups.length) records.append(more);
+        else more.remove();
+      }
+      append();
+    }
+    function show() {
+      if (!standalone && !panel.open) {
+        api.begin(null);
+        panel.showModal();
+      }
+      update(true);
+    }
+    if (!standalone) {
+      header.append(button('Закрити', () => panel.close()));
+      panel.addEventListener('close', () => {
+        if (location.hash === '#activity') {
+          try { history.replaceState(null, '', location.href.split('#')[0]); } catch (_) { location.hash = ''; }
+        }
+      });
+    }
+    window.addEventListener('beforeunload', event => {
+      if (dirty) { event.preventDefault(); event.returnValue = ''; }
+    });
+    // Перегляд не створює події відкриття і не змінює даних при читанні копій.
+    window.addEventListener('storage', e => {
+      if (!source && (standalone || panel.open) && (!e.key || e.key.startsWith(prefix))) update(false);
+    });
+    return show;
+  }
+  let show;
+  function open() {
+    if (!show) show = mount();
+    show();
+  }
+  if (standalone) open();
+  else {
+    window.addEventListener('keydown', event => {
+      if (event.ctrlKey && event.altKey && event.code === 'KeyJ' && !event.repeat) {
+        event.preventDefault();
+        open();
+      }
+    }, true);
+    const checkHash = () => { if (location.hash === '#activity') open(); };
+    window.addEventListener('hashchange', checkHash);
+    checkHash();
+  }
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const api = window.MathActivity;
+api?.init('frames');
+const modes = {
+  easy: {n:1, start:2, title:'Зроби рамку для фото', name:'Рамка · 2 палички на 1 рамку', next:'frames'},
+  frames:{n:3, start:8, title:'Чи вистачить паличок на рамки?', name:'Рамки · 8 паличок на 3 рамки', next:'extra'},
+  extra:{n:2, start:7, title:'Що лишиться після роботи?', name:'Залишок · 7 паличок на 2 рамки', next:'pencils'},
+  pencils:{n:3, start:7, title:'Чи вистачить олівців для наборів?', name:'Олівці · 7 олівців на 3 набори', next:'frames'}
+};
+let mode, spec, run=0, pieces, table, helped, finished, changed, drag, lastCheck='', firstMove;
+let slots=[];
+const pen = () => mode==='pencils';
+const item = () => pen()?'олівець':'паличку';
+function track(type, correct, note=''){
+  const details={runId:run,label:spec.name+(helped?' · після підказки':'')+note};
+  if(typeof correct==='boolean') details.correct=correct;
+  api?.record(type,mode,details);
+}
+function msg(value,kind=''){
+  $('message').textContent=value;
+  $('message').className=kind;
+}
+function photo(i){
+  const sun = [142,95,127][i];
+  const scene = [
+    '<path d="M20 180 85 96l23 27 32-44 79 101" fill="#7496a6"/><path d="m108 123 32-44 25 32-17-8-7 9-9-9z" fill="#fff"/><path d="M18 180q50-55 103-38t118-6v72H15" fill="#659976"/><path d="M10 158Q95 126 195 182v24H10" fill="#a4bf62"/>',
+    '<path d="M30 130q28-41 70-14t73-15l70 66H13" fill="#79af8b"/><path d="M13 133h218v75H13" fill="#68bfc9"/><path d="M72 145h32m-22 9h21m46 5h26m-83 11h30" fill="none" stroke="#d1f6e8" stroke-width="3" stroke-linecap="round"/><path d="M169 111v62m-9-31 9-41 13 41h-6l11 17h-35l13-20" stroke="#265f50" stroke-width="4" fill="#265f50"/>',
+    '<path d="M12 171Q71 84 151 123t85-15v90H12" fill="#8db36f"/><path d="M11 113q100 63 207 22v77H12" fill="#d9b554"/><path d="M6 183Q148 115 235 155v55H5" fill="#4e8773"/><path d="M117 126q68 7 6 18t-3 47" fill="none" stroke="#ffecba" stroke-width="9"/>'
+  ][i];
+  return '<svg viewBox="0 0 240 210" aria-hidden="true"><clipPath id="crop'+i+'"><path d="M120 39 47 166H193Z"/></clipPath><g clip-path="url(#crop'+i+')"><rect width="240" height="210" fill="url(#sky)"/><circle cx="'+sun+'" cy="84" r="15" fill="#ffdf81"/>'+scene+'</g></svg>';
+}
+function pouch(i){
+  const c = ['#91c6bc','#f8c679','#a2c0db'][i];
+  return '<svg viewBox="0 0 240 210" aria-hidden="true"><rect x="34" y="11" width="172" height="186" fill="'+c+'" rx="13"/><rect x="42" y="17" width="156" height="166" fill="#fffaf0" rx="9"/><path d="M38 190H202M38 179h164" stroke="#584d3e" opacity=".38" stroke-dasharray="4 3" fill="none"/></svg>';
+}
+const objectSvg = () => '<svg viewBox="0 0 200 26" aria-hidden="true"><use href="#'+(pen()?'pen':'stick')+'"/></svg>';
+function board(){
+  $('targets').replaceChildren();
+  slots=[];
+  const coords = pen()?[[69,102,90],[120,102,90],[171,102,90]]:[[74,102,-60],[166,102,60],[120,182,0]];
+  for(let i=0;i<spec.n;i++){
+    const frame = document.createElement('div');
+    frame.className='mat'+(pen()?' pencil':'');
+    frame.innerHTML = (pen()?pouch(i):photo(i))+'<div class="mark"><svg class="icon"><use href="#ok"/></svg></div>';
+    $('targets').append(frame);
+    for(const [x,y,a] of coords){
+      const idx = slots.length;
+      const slot = document.createElement('button');
+      slot.className='slot';
+      slot.style.cssText='left:'+x/2.4+'%;top:'+y/2.1+'%;--angle:'+a+'deg';
+      slot.dataset.idx=idx;
+      slot.addEventListener('click',()=>place(idx));
+      frame.append(slot);
+      slots.push(slot);
+    }
+  }
+}
+function render(){
+  slots.forEach((slot,i)=>{
+    const taken = pieces[i];
+    slot.classList.toggle('placed',taken);
+    slot.classList.remove('next','over');
+    slot.setAttribute('aria-pressed',String(taken));
+    slot.setAttribute('aria-label',(taken?'Зняти ':'Покласти ')+item()+'. '+(pen()?'Набір ':'Рамка ')+(Math.floor(i/3)+1)+', місце '+(i%3+1));
+    slot.disabled=finished;
+    if(taken!==!!slot.firstChild) slot.innerHTML=taken?objectSvg():'';
+    if(i%3===2) slot.parentNode.classList.toggle('ready',pieces.slice(i-2,i+1).every(Boolean));
+  });
+  const tray=$('tray');
+  const wasFocused=tray.contains(document.activeElement);
+  tray.replaceChildren();
+  for(let j=0;j<table;j++){
+    const btn=document.createElement('button');
+    btn.className='piece';
+    btn.setAttribute('aria-label',(pen()?'Олівець ':'Паличка ')+(j+1)+'. Покласти на вільне місце');
+    btn.innerHTML=objectSvg();
+    btn.disabled=finished;
+    btn.addEventListener('click',()=>{
+      if(pieces.includes(false)) place(pieces.indexOf(false));
+      else msg('Усе заповнено. Поверни зайве в запас.','help');
+    });
+    btn.addEventListener('pointerdown',startDrag);
+    tray.append(btn);
+  }
+  if(!table){
+    const hint=document.createElement('p');
+    hint.id='empty';
+    hint.textContent=finished?'Усе на місці':pieces.includes(false)?'На столі порожньо':'Усе розкладено';
+    tray.append(hint);
+  }
+  $('take').disabled=finished || available()>=spec.n*3+3;
+  $('give').disabled=finished || table===0;
+  $('hint').disabled=finished;
+  $('materials').hidden=finished;
+  $('lessonEnd').hidden=!finished;
+  $('next').hidden=!finished;
+  $('check').hidden=finished;
+  $('check').disabled=!changed || lastCheck===signature();
+  if(wasFocused) (tray.querySelector('button')||(!pieces.includes(false)?$('check'):$('take'))).focus({preventScroll:true});
+}
+function available(){return table+pieces.filter(Boolean).length;}
+function signature(){return pieces.map(Number).join('')+'-'+table;}
+function start(which, explicit=true){
+  stopDrag();
+  mode=which;
+  spec=modes[mode];
+  run++;
+  table=spec.start;
+  pieces=Array(spec.n*3).fill(false);
+  helped=finished=changed=false;
+  lastCheck='';
+  firstMove='';
+  for(const btn of document.querySelectorAll('[data-mode]')) btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
+  $('question').textContent=spec.title;
+  $('prompt').textContent=pen()?'Заповни всі місця в наборах.':mode==='extra'?'Склади рамки. Поверни зайве в запас.':'Склади рамки для фото. Бери лише потрібне.';
+  $('onTable').textContent=pen()?'Олівці на столі':'Палички на столі';
+  $('give').setAttribute('aria-label','Повернути '+item()+' у запас');
+  $('take').setAttribute('aria-label','Взяти '+item()+' із запасу');
+  board();
+  render();
+  msg(pen()?'Торкнися олівця або перетягни його.':'Торкнися палички або перетягни її.');
+  if(explicit) api?.begin(mode,{runId:run});
+}
+function after(kind){
+  if(!changed) firstMove=kind==='reserve'?' · спочатку запас':' · спочатку розкладання';
+  changed=true;
+  track('action',undefined,kind==='reserve'?' · змінено запас':' · розкладання');
+  render();
+  if(!pieces.includes(false)) msg(table?'Що зробиш із залишком?':'Час перевірити!');
+  else if(!table) msg('Що ще потрібно?');
+  else msg(pen()?'Заповни набори.':'Склади рамки довкола фото.');
+}
+function place(i){
+  if(finished||i<0||i>=pieces.length) return;
+  if(!pieces[i]&&!table) return msg('На столі порожньо. Є запас.','help');
+  pieces[i]=!pieces[i];
+  table+=pieces[i]?-1:1;
+  after('place');
+}
+function reserve(delta){
+  if(finished||(delta<0&&!table)||(delta>0&&available()>=spec.n*3+3)) return;
+  table+=delta;
+  after('reserve');
+}
+function assist(){
+  if(finished)return;
+  helped=true;
+  api?.pause?.();
+  const empty=pieces.indexOf(false);
+  if(empty<0){
+    msg(table?'Поверни зайве кнопкою «−».':'Усе на місці. Перевір.','help');
+    return;
+  }
+  slots[empty].classList.add('next');
+  msg(table?'Торкнися підсвіченого місця.':'Візьми з запасу те, чого бракує.','help');
+}
+function verify(){
+  if(finished||!changed||signature()===lastCheck)return;
+  lastCheck=signature();
+  const gap=pieces.includes(false);
+  const correct=!gap&&!table;
+  const note=' · на столі '+table+' · викладено '+(available()-table);
+  track('attempt',correct,note);
+  if(!correct){
+    msg(gap?'Бачиш порожні місця?':'На столі ще є зайве.','help');
+    $('check').disabled=true;
+    return;
+  }
+  finished=true;
+  track('complete',true,firstMove);
+  $('reason').textContent=pen()?'Бракувало двох олівців.':mode==='extra'?'Одна паличка залишилася.':'Бракувало однієї палички.';
+  render();
+  const text = pen()?'Набори готові! ':mode==='easy'?'Рамка готова! ':'Рамки готові! ';
+  msg(text + spec.n+' × 3 = '+pieces.length,'good');
+  $('next').focus({preventScroll:true});
+}
+function startDrag(e){
+  if(drag||finished||!e.isPrimary||e.button!==0) return;
+  const btn=e.currentTarget;
+  btn.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId,btn};
+}
+function stopDrag(){
+  if(!drag)return;
+  drag.btn.classList.remove('dragging');
+  drag.node?.remove();
+  drag.over?.classList.remove('over');
+  drag=null;
+}
+window.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.node && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+  if(!drag.node){
+    drag.btn.classList.add('dragging');
+    drag.node=document.createElement('div');
+    drag.node.id='ghost';
+    drag.node.innerHTML=objectSvg();
+    document.body.append(drag.node);
+  }
+  drag.node.style.left=e.clientX+'px';
+  drag.node.style.top=e.clientY+'px';
+  drag.over?.classList.remove('over');
+  drag.over=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot:not(.placed)');
+  drag.over?.classList.add('over');
+});
+window.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(drag.node){
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot:not(.placed)');
+    stopDrag();
+    if(target) place(Number(target.dataset.idx));
+    else {render();msg('Поклади на вільний контур.');}
+  } else stopDrag();
+});
+window.addEventListener('pointercancel',stopDrag);
+window.addEventListener('blur',stopDrag);
+for(const btn of document.querySelectorAll('[data-mode]')) btn.onclick=()=>{
+  if(mode!==btn.dataset.mode) start(btn.dataset.mode);
+};
+$('take').onclick=()=>reserve(1);
+$('give').onclick=()=>reserve(-1);
+$('hint').onclick=assist;
+$('check').onclick=verify;
+$('reset').onclick=()=>start(mode);
+$('repeatTask').onclick=()=>start(mode);
+$('otherTask').onclick=()=>start(pen()?'frames':'pencils');
+$('enough').onclick=()=>{api?.pause?.();$('bye').showModal();};
+$('next').onclick=()=>start(spec.next);
+$('finish').onclick=()=>{api?.pause?.();$('stop').showModal();};
+$('resume').onclick=()=>$('stop').close();
+$('end').onclick=()=>{$('stop').close();$('bye').showModal();};
+$('again').onclick=()=>$('bye').close();
+start('frames',false);
+})();
+</script>
+</body>
+</html>

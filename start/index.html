@@ -147,7 +147,9 @@ card('Батарейки','Скільки всього батарейок?',many
 card('Дощечка','Яка довжина дощечки в сантиметрах?',ruler(0,6),6,'см','Знайди нуль. Де закінчується дощечка?','Від нуля до шести є шість проміжків по сантиметру.');
 card('Кишенькові гроші','Скільки гривень разом?',coin(150,150,5)+coin(300,150,2)+coin(450,150,2),9,'грн','Подивись на числа. Додай дві однакові монети.','Дві монети по дві гривні дають чотири. Ще п’ять — разом 9 грн.');
 card('Дроти','Скільки всього дротів на столі?',many(2,j=>g(173*j,0,many(10,i=>g(65,52+21*i,wire(0,0,175,blue),.71)))+box(115+173*j,29,27,232,gold,7,'#ba751d'))+many(4,i=>wire(420,78+48*i,121,teal)),24,'шт.','Полічи дроти в одній в’язці. Скільки в другій?','Дві в’язки дають двадцять. Ще чотири — 20 + 4 = 24.');
-card('Лампочки','Було 13 лампочок. Перекреслені зняли. Скільки лишилося?',many(13,i=>g((i<7?72:110)+(i%7)*76,i<7?92:204,box(-12,19,24,21,ink,4)+dot(0,-4,27,i<8?'#ffdb68':'#c6d5db',i<8?gold:'#78939e',3)+dot(-10,-13,6,'white')+(i>=8?line(-28,-31,28,30,'#b34535',6):''))),8,'шт.','Зняли п’ять. Відніми три, потім ще дві.','Зняли п’ять. Від тринадцяти відніми три, потім ще два. Залишилося 8.');
+const bulbs=13, removed=5, lit=bulbs-removed;
+const bulbArt=many(bulbs,i=>'<g data-bulb="'+(i<lit?'on':'off')+'">'+g((i<7?72:110)+(i%7)*76,i<7?92:204,box(-12,19,24,21,ink,4)+dot(0,-4,27,i<lit?'#ffdb68':'#c6d5db',i<lit?gold:'#78939e',3)+dot(-10,-13,6,'white')+(i>=lit?line(-28,-31,28,30,'#b34535',6):''))+'</g>');
+card('Лампочки','Було '+bulbs+' лампочок. Перекреслені зняли. Скільки лишилося?',bulbArt,lit,'шт.','Полічи тільки лампочки, які світяться.','Було '+bulbs+'. Зняли '+removed+'. Залишилося '+bulbs+' − '+removed+' = '+lit+'.');
 card('Розсада','Скільки всього саджанців?',box(87,16,426,268,'#eec995',19,wood)+many(20,i=>g(140+i%5*80,54+63*Math.floor(i/5),dot(0,0,26,'#8b5538','#c38146',4)+'<path d="M0 7 Q-26 5 -19 -15 Q1 -15 0 7 M0 5 Q2 -15 18 -12 Q22 5 0 5" fill="#a7d675"/>'+line(0,4,0,15,'#80bb52'))),20,'шт.','Полічи один ряд. Скільки таких рядів?','Чотири ряди по п’ять. Маємо 5 + 5 + 5 + 5 = 20.');
 card('Вимірювання','Яка довжина дощечки?',ruler(3,10),7,'см','Полічи проміжки від лівого краю до правого.','Правий край на десяти, лівий на трьох. Довжина 10 − 3 = 7 см.');
 const clock=(x,h,m,label)=>{
@@ -181,7 +183,7 @@ function lengths(id,start,end){overlay(id,many(end-start,i=>box(72+(start+i)*46,
 lengths(4,0,6);lengths(9,3,10);
 overlay(5,outline(239,88,275,124)+txt(372,242,'2 + 2',27));
 overlay(6,txt(128,273,'10')+txt(301,273,'10')+txt(477,273,'?')+txt(212,273,'+')+txt(388,273,'+'));
-sketch(7,many(13,i=>dot((i<10?41:213)+(i%10)*57,i<10?89:197,22,i<10?gold:'#d0dde1'))+outline(11,52,576,76)+many(3,i=>line(193+57*i,176,231+57*i,218,'#b34535',6))+txt(298,265,'13 − 3 = 10',27));
+overlay(7,many(removed,i=>line(84+((lit+i)%7)*76,258,136+((lit+i)%7)*76,258,'#b34535',5)));
 overlay(8,outline(94,21,412,64)+txt(553,54,'5')+many(3,i=>txt(553,117+63*i,'?')));
 overlay(10,'<path d="M156 17 A115 115 0 0 1 156 247" fill="none" stroke="#db8221" stroke-width="7"/>'+many(7,i=>dot(156+115*Math.sin(i*Math.PI/6),132-115*Math.cos(i*Math.PI/6),6,wood))+txt(257,28,'+5 хв',18));
 sketch(11,bar(50,57,165,'Сотні',mint)+bar(217,57,165,'Десятки',cream)+bar(384,57,165,'Одиниці','#c6defb')+txt(132,190,'3',52)+txt(299,190,'0',52)+txt(466,190,'?',52));
@@ -430,7 +432,7 @@ function feedback(lead,text,kind='hint'){
  ui('Feedback').dataset.kind=kind;
  ui('Lead').textContent=lead;
  ui('Text').textContent=text;
- if(card.hintSvg)ui('Art').innerHTML=card.hintSvg;
+ if(kind==='hint'&&card.hintSvg)ui('Art').innerHTML=card.hintSvg;
 }
 function hint(retry=false){
  if(!helped){C.log(card,'hint');helped=true;}
@@ -443,6 +445,7 @@ function resolve(show){
  if(show)C.log(card,'explain');
  ended=true;
  buffer=String(card.answer);showInput();
+ ui('Art').innerHTML=card.svg;
  feedback(show?'Ось як можна знайти відповідь.':'Вийшло!',card.why,'good');
  ui('Call').textContent=show?'Відповідь':'Правильно!';
  ui('Next').hidden=false;
